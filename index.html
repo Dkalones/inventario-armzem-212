@@ -4,6 +4,9 @@
 <head>
   <meta charset=utf8>
   <meta name=viewport content="width=device-width,initial-scale=1,viewport-fit=cover">
+  <meta name="theme-color" content="#2a7f7f">
+  <title>Checklist de Buffet</title>
+  <link rel="manifest" href="./manifest.webmanifest">
   <style>
     :root {
       color-scheme: light;
@@ -35,7 +38,6 @@
 </head>
 
 <body>
-  <title>Checklist de Buffet</title>
   <meta name="claude:viewport-fit-sides" content="cover">
   <style>
     /* Layout adaptado para folha A4 em modo retrato ou paisagem */
@@ -253,11 +255,22 @@
     .checklist-entry {
       width: 100%;
       display: flex;
-      align-items: center;
+      align-items: flex-start;
       justify-content: space-between;
       gap: 8px;
       min-height: 44px;
       text-align: left
+    }
+
+    .checklist-entry-main {
+      display: flex;
+      flex-direction: column;
+      gap: 3px;
+      min-width: 0
+    }
+
+    .checklist-entry-main strong {
+      overflow-wrap: anywhere
     }
 
     .checklist-entry.active {
@@ -268,6 +281,42 @@
 
     .checklist-entry small {
       opacity: .75
+    }
+
+    .checklist-entry>small {
+      max-width: 45%;
+      text-align: right;
+      white-space: normal
+    }
+
+    .history-hint,
+    .history-empty {
+      margin: 0;
+      color: var(--text);
+      font-size: 12px
+    }
+
+    .validity-field {
+      flex-direction: column;
+      align-items: stretch !important;
+      gap: 4px !important
+    }
+
+    .validity-field small {
+      font-size: 10px;
+      font-weight: 400;
+      text-transform: none
+    }
+
+    .expiry-notice {
+      max-width: 700px;
+      margin: 10px auto 0;
+      padding: 8px 12px;
+      border: 1px solid var(--teal);
+      border-radius: 8px;
+      background: var(--meta);
+      color: var(--fg);
+      text-align: center
     }
 
     .menu-toggle {
@@ -327,6 +376,102 @@
       inset: 0;
       z-index: 45;
       background: rgba(0, 0, 0, .28)
+    }
+
+    .print-preview {
+      position: fixed;
+      inset: 0;
+      z-index: 100;
+      display: flex;
+      flex-direction: column;
+      background: #5d686d
+    }
+
+    .print-preview-toolbar {
+      position: sticky;
+      top: 0;
+      z-index: 2;
+      display: flex;
+      align-items: center;
+      gap: 8px;
+      min-height: 58px;
+      padding: 8px 12px;
+      background: var(--bg);
+      border-bottom: 1px solid var(--line)
+    }
+
+    .print-preview-toolbar strong {
+      flex: 1;
+      color: var(--fg)
+    }
+
+    .print-preview-canvas {
+      flex: 1;
+      overflow: auto;
+      padding: 24px;
+    }
+
+    .print-preview-canvas .print-sheets {
+      display: block;
+      width: max-content;
+      margin: 0 auto
+    }
+
+    .print-preview-canvas .print-sheet {
+      width: 210mm;
+      min-height: 297mm;
+      margin: 0 auto 24px;
+      padding: 8mm;
+      overflow: hidden;
+      background: #fff;
+      color: #303b41;
+      box-shadow: 0 4px 18px rgba(0, 0, 0, .28)
+    }
+
+    .print-preview-canvas .print-sheet.landscape {
+      width: 297mm;
+      min-height: 210mm
+    }
+
+    .print-preview-canvas .print-sheet h1 {
+      font-size: 20px
+    }
+
+    .print-preview-canvas .print-sheet .meta {
+      margin-top: 8px
+    }
+
+    .print-preview-canvas .print-sheet .scroll {
+      margin: 6px 0 0;
+      overflow: visible
+    }
+
+    .print-preview-canvas .print-sheet table {
+      width: 100%;
+      min-width: 0;
+      table-layout: fixed
+    }
+
+    .print-preview-canvas .print-sheet td {
+      height: 22px;
+      padding: 0 3px;
+      font-size: 9.5px
+    }
+
+    .print-preview-canvas .print-sheet.landscape td {
+      height: 18px;
+      padding: 0 2px;
+      font-size: 8.5px
+    }
+
+    .print-preview-canvas .print-sheet.landscape th {
+      padding: 4px 2px;
+      font-size: 8px
+    }
+
+    .print-preview-canvas .print-sheet th {
+      padding: 6px 3px;
+      font-size: 9px
     }
 
     .category-picker {
@@ -963,10 +1108,11 @@
     aria-expanded="false" aria-controls="checklistDrawer">&#9776;</button>
   <aside class="checklist-drawer noprint" id="checklistDrawer" aria-label="Menu das checklists">
     <div class="drawer-head">
-      <h2>Minhas checklists</h2>
+      <h2>Histórico de checklists</h2>
       <button type="button" id="closeChecklistMenu" aria-label="Fechar menu">&times;</button>
     </div>
     <div class="checklist-menu">
+      <p class="history-hint">Selecione uma checklist salva para abrir.</p>
       <div class="checklist-list" id="checklistList"></div>
       <div class="drawer-actions">
         <button type="button" id="newChecklist">Nova</button>
@@ -980,6 +1126,7 @@
   <div class="page">
     <h1>Checklist de Buffet</h1>
     <p class="sub">Controle de materiais — Saída, retorno e conferência</p>
+    <p class="expiry-notice noprint" id="expiryNotice" role="status" hidden></p>
 
     <div class="meta">
       <label>Nome da checklist:<input type="text" id="nome" data-k="nome" autocomplete="off"
@@ -987,14 +1134,9 @@
       <label>Evento:<input type="text" id="evento" data-k="evento" autocomplete="off"></label>
       <label>Data:<input type="date" id="data" data-k="data"></label>
       <label>Responsável:<input type="text" id="resp" data-k="resp" autocomplete="off"></label>
-      <label>Guardar por:
-        <select id="retention" data-k="retention">
-          <option value="1">1 hora</option>
-          <option value="24">24 horas</option>
-          <option value="168">7 dias</option>
-          <option value="720">30 dias</option>
-          <option value="0">Sem limite</option>
-        </select>
+      <label class="validity-field noprint">Válida até:
+        <input type="date" id="validUntil" data-k="validUntil">
+        <small>Exclui depois desta data. Em branco, não expira.</small>
       </label>
     </div>
 
@@ -1004,12 +1146,9 @@
           aria-pressed="false">Horizontal</button><button type="button" data-o="portrait"
           aria-pressed="true">Retrato</button></span>
       <button type="button" id="editBtn" aria-pressed="false">Editar itens</button>
+      <button type="button" id="previewBtn">Visualizar impressão</button>
       <button type="button" class="pri" id="printBtn">Imprimir</button>
       <button type="button" class="pri" id="saveBtn">Salvar checklist</button>
-      <button type="button" id="historyBtn">Histórico</button>
-      <button type="button" id="exportBackupBtn">Exportar backup</button>
-      <button type="button" id="importBackupBtn">Importar backup</button>
-      <input type="file" id="backupFile" accept=".json,application/json" hidden>
       <span id="editTools" hidden style="display:contents">
         <button type="button" id="addBlank">+ Item em branco</button>
         <button type="button" id="resetBase">Usar todos da base</button>
@@ -1092,17 +1231,23 @@
     </details>
 
     <div class="foot noprint">
-      <span>Perdas = saída − retorno. Dados salvos neste dispositivo e, quando conectado, sincronizados na nuvem. Para imprimir, use Ctrl+P.</span>
-      <span id="cloudStatus" role="status" style="font-weight:700">☁️ Nuvem não configurada</span>
-      <button type="button" id="cloudAccessBtn" class="sm">Configurar acesso à nuvem</button>
+      <span>Perdas = saída − retorno. Tudo fica salvo neste dispositivo. Para imprimir, use o menu de impressão do
+        navegador (Ctrl+P).</span>
     </div>
   </div>
 
   <div id="printSheets" class="print-sheets"></div>
-  <dialog id="historyDialog" class="noprint" style="width:min(680px,calc(100vw - 28px));max-height:80vh;border:1px solid var(--line);border-radius:12px;background:var(--bg);color:var(--text);padding:20px">
-    <div style="display:flex;justify-content:space-between;align-items:center;gap:12px"><h2 style="margin:0;color:var(--fg)">Histórico da checklist</h2><button type="button" id="closeHistory">Fechar</button></div>
-    <p class="hint">Cada salvamento cria um registro. Você pode consultar ou restaurar uma versão anterior.</p><div id="historyList" style="display:grid;gap:8px;max-height:55vh;overflow:auto"></div>
-  </dialog>
+  <div id="printPreview" class="print-preview noprint" role="dialog" aria-modal="true"
+    aria-label="Visualização da impressão" hidden>
+    <div class="print-preview-toolbar noprint">
+      <strong>Visualização da impressão</strong>
+      <button type="button" class="pri" id="previewPrintBtn">Imprimir</button>
+      <button type="button" id="closePreviewBtn">Fechar</button>
+    </div>
+    <div class="print-preview-canvas noprint">
+      <div id="printPreviewSheets" class="print-sheets"></div>
+    </div>
+  </div>
 
   <script>
     const SEED = [
@@ -1117,6 +1262,36 @@
     const $ = id => document.getElementById(id);
     const uid = () => Math.random().toString(36).slice(2, 9);
     const esc = s => String(s ?? "").replace(/&/g, "&amp;").replace(/"/g, "&quot;").replace(/</g, "&lt;");
+    const expiryFromDate = value => {
+      const match = /^(\d{4})-(\d{2})-(\d{2})$/.exec(value || "");
+      if (!match) return null;
+      const year = Number(match[1]), month = Number(match[2]), day = Number(match[3]);
+      const selectedDay = new Date(year, month - 1, day);
+      if (selectedDay.getFullYear() !== year || selectedDay.getMonth() !== month - 1 || selectedDay.getDate() !== day) return null;
+      return new Date(year, month - 1, day + 1).getTime();
+    };
+    const expiryFor = item => {
+      const selectedDateExpiry = expiryFromDate(item?.validUntil);
+      if (selectedDateExpiry !== null) return selectedDateExpiry;
+      const timestamp = Number(item?.expiresAt);
+      return Number.isFinite(timestamp) && timestamp > 0 ? timestamp : null;
+    };
+    const isExpired = (item, now = Date.now()) => {
+      const expiry = expiryFor(item);
+      return expiry !== null && expiry <= now;
+    };
+    const localDateValue = timestamp => {
+      const date = new Date(Number(timestamp));
+      if (!Number.isFinite(date.getTime())) return "";
+      const pad = value => String(value).padStart(2, "0");
+      return `${date.getFullYear()}-${pad(date.getMonth() + 1)}-${pad(date.getDate())}`;
+    };
+    const displayDate = value => {
+      const match = /^(\d{4})-(\d{2})-(\d{2})$/.exec(value || "");
+      return match ? `${match[3]}/${match[2]}/${match[1]}` : "";
+    };
+    let expiryTimer = null;
+    let expiryNoticeTimer = null;
     let S = {};
     try { S = JSON.parse(localStorage.getItem(KEY) || "{}") || {} } catch (e) { S = {} }
     if (!Array.isArray(S.base)) S.base = SEED.map(([code, cat, desc, photo]) => ({ code, cat, desc, photo: photo || "" }));
@@ -1142,14 +1317,11 @@
         r.photo = match?.photo || "";
       }
     });
-    if (!["1", "24", "168", "720", "0"].includes(String(S.retention))) S.retention = "168";
-    if (S.expiresAt && Date.now() > Number(S.expiresAt)) {
+    if (isExpired(S)) {
       S.rows = [];
       ["nome", "evento", "data", "resp", "obs", "as1", "as2"].forEach(k => S[k] = "");
       S.expiresAt = null;
-    }
-    if (!S.expiresAt && Number(S.retention) > 0) {
-      S.expiresAt = Date.now() + Number(S.retention) * 60 * 60 * 1000;
+      S.validUntil = "";
     }
     if (S.orient !== 'landscape' && S.orient !== 'portrait') S.orient = 'portrait';
     ["nome", "evento", "data", "resp", "obs", "as1", "as2"].forEach(k => { if (S[k] == null) S[k] = ""; });
@@ -1157,11 +1329,18 @@
     let library = {};
     try { library = JSON.parse(localStorage.getItem(LIBRARY_KEY) || "{}") || {} } catch (e) { library = {} }
     if (!Array.isArray(library.items)) library.items = [];
-    library.items = library.items.filter(item => !item.expiresAt || Date.now() <= Number(item.expiresAt));
+    const expiredChecklistCount = library.items.filter(item => isExpired(item)).length;
+    library.items = library.items.filter(item => !isExpired(item));
 
     if (!library.items.length) {
       const legacyId = uid();
-      library.items.push({ id: legacyId, name: S.nome || "Checklist principal", expiresAt: S.expiresAt || null, state: JSON.parse(JSON.stringify(S)) });
+      library.items.push({
+        id: legacyId,
+        name: S.nome || "Checklist principal",
+        validUntil: S.validUntil || "",
+        expiresAt: S.expiresAt || null,
+        state: JSON.parse(JSON.stringify(S))
+      });
       library.activeId = legacyId;
     } else if (!library.items.some(item => item.id === library.activeId)) {
       library.activeId = library.items[0].id;
@@ -1169,42 +1348,12 @@
     let activeChecklistId = library.activeId;
     const activeRecord = () => library.items.find(item => item.id === activeChecklistId);
     const snapshot = () => JSON.parse(JSON.stringify(S));
-    const HISTORY_LIMIT = 50;
-    const recordHistory = () => {
-      const record = activeRecord();
-      if (!record) return false;
-      const state = snapshot();
-      record.history ??= [];
-      const last = record.history[record.history.length - 1];
-      if (last && JSON.stringify(last.state) === JSON.stringify(state)) return false;
-      record.history.push({ id: uid(), at: Date.now(), state });
-      if (record.history.length > HISTORY_LIMIT) record.history.splice(0, record.history.length - HISTORY_LIMIT);
-      return true;
-    };
-    function renderHistory() {
-      const record = activeRecord();
-      const history = [...(record?.history || [])].reverse();
-      const list = $("historyList");
-      list.innerHTML = "";
-      if (!history.length) { list.textContent = "Nenhum histórico salvo ainda. Clique em Salvar checklist para registrar a primeira versão."; return; }
-      history.forEach((entry, index) => {
-        const state = entry.state || {};
-        const card = document.createElement("div");
-        card.style.cssText = "border:1px solid var(--line);border-radius:8px;padding:12px;display:flex;align-items:center;justify-content:space-between;gap:12px;flex-wrap:wrap";
-        const info = document.createElement("div");
-        const heading = document.createElement("strong"); heading.textContent = state.nome || record.name || "Checklist";
-        const detail = document.createElement("div"); detail.style.cssText = "font-size:12px;opacity:.75";
-        detail.textContent = new Date(entry.at).toLocaleString("pt-BR") + " · " + (state.rows?.length || 0) + " item(ns)" + (index === 0 ? " · versão mais recente" : "");
-        info.append(heading, detail);
-        const button = document.createElement("button"); button.type = "button"; button.className = "sm"; button.textContent = "Restaurar"; button.dataset.historyId = entry.id;
-        card.append(info, button); list.append(card);
-      });
-    }
-
 
     if (activeRecord()) {
       S = JSON.parse(JSON.stringify(activeRecord().state || S));
       S.base ??= [];
+      S.validUntil ??= activeRecord().validUntil || "";
+      if (activeRecord().expiresAt !== undefined) S.expiresAt = activeRecord().expiresAt;
     }
     function applyOrient() {
       const o = S.orient === 'portrait' ? 'portrait' : 'landscape';
@@ -1218,126 +1367,20 @@
       renderPrintSheets();
     }
     document.addEventListener('click', e => { const b = e.target.closest('.seg button'); if (!b) return; pushUndo(); S.orient = b.dataset.o; save(); applyOrient() });
-
-    // Sincronização compartilhada: configure a URL após publicar o Worker.
-    const CLOUD_API_URL = "https://inventario-armzem-212.claudeultron.workers.dev";
-    const CLOUD_TOKEN_KEY = "checklist-buffet-cloud-token-v1";
-    let cloudToken = localStorage.getItem(CLOUD_TOKEN_KEY) || "";
-    let cloudRevision = 0;
-    let cloudTimer = null;
-    let applyingCloudData = false;
-    let cloudBusy = false;
-    function cloudStatus(message) {
-      const el = $("cloudStatus");
-      if (el) el.textContent = message;
-    }
-    async function cloudRequest(path, options = {}) {
-      const headers = { "Content-Type": "application/json", ...(options.headers || {}) };
-      if (cloudToken) headers.Authorization = "Bearer " + cloudToken;
-      const res = await fetch(CLOUD_API_URL.replace(/\/$/, "") + path, { ...options, headers });
-      const body = await res.json().catch(() => ({}));
-      if (!res.ok) {
-        const error = new Error(body.error || "Falha na comunicação com a nuvem.");
-        error.status = res.status; error.conflict = !!body.conflict; error.revision = body.revision;
-        throw error;
-      }
-      return body;
-    }
-    function scheduleCloudSync() {
-      if (!cloudToken || !CLOUD_API_URL || applyingCloudData) return;
-      clearTimeout(cloudTimer);
-      cloudStatus("☁️ Alterações aguardando sincronização…");
-      cloudTimer = setTimeout(syncCloudNow, 1200);
-    }
-    async function syncCloudNow() {
-      if (!cloudToken || !CLOUD_API_URL || cloudBusy || applyingCloudData) return;
-      cloudBusy = true;
-      try {
-        const result = await cloudRequest("/api/data", {
-          method: "PUT",
-          body: JSON.stringify({ data: { library, activeChecklistId }, revision: cloudRevision })
-        });
-        cloudRevision = result.revision;
-        cloudStatus("☁️ Sincronizado " + new Date(result.updatedAt).toLocaleTimeString("pt-BR", { hour: "2-digit", minute: "2-digit" }));
-      } catch (error) {
-        if (error.status === 409) cloudStatus("⚠️ Conflito: atualize os dados da nuvem antes de salvar");
-        else if (error.status === 401) { cloudToken = ""; localStorage.removeItem(CLOUD_TOKEN_KEY); cloudStatus("🔒 Sessão expirada — entre novamente"); }
-        else cloudStatus("⚠️ Falha na sincronização: " + error.message);
-      } finally { cloudBusy = false; }
-    }
-    async function applyCloudData(remote) {
-      if (!remote?.library || !Array.isArray(remote.library.items) || !remote.library.items.length) throw new Error("A nuvem retornou dados inválidos.");
-      applyingCloudData = true;
-      try {
-        library = JSON.parse(JSON.stringify(remote.library));
-        activeChecklistId = remote.activeChecklistId && library.items.some(x => x.id === remote.activeChecklistId)
-          ? remote.activeChecklistId : (library.activeId || library.items[0].id);
-        library.activeId = activeChecklistId;
-        S = JSON.parse(JSON.stringify(activeRecord().state || {}));
-        S.base ??= []; S.rows ??= [];
-        save();
-        loadMeta(); renderRows(); renderBase(); renderChecklistMenu(); applyOrient();
-        cloudRevision = remote.revision || 0;
-      } finally { applyingCloudData = false; }
-    }
-    async function cloudLogin() {
-      if (!CLOUD_API_URL) {
-        alert("A API ainda não foi configurada. Publique o Worker e informe a URL em CLOUD_API_URL no index.html.");
-        return;
-      }
-      const code = prompt("Digite o código compartilhado de acesso:");
-      if (code == null || !code.trim()) return;
-      cloudStatus("☁️ Conectando…");
-      try {
-        const login = await cloudRequest("/api/login", { method: "POST", body: JSON.stringify({ code }) });
-        cloudToken = login.token;
-        localStorage.setItem(CLOUD_TOKEN_KEY, cloudToken);
-        const remote = await cloudRequest("/api/data");
-        if (!remote.data) {
-          const useLocal = confirm("A nuvem ainda está vazia. Enviar para ela as checklists, fotos e históricos deste dispositivo?");
-          if (!useLocal) { cloudStatus("☁️ Conectado; nuvem vazia"); return; }
-          cloudRevision = remote.revision || 0;
-          await syncCloudNow();
-        } else {
-          const restore = confirm("Já existem dados na nuvem. OK = carregar os dados compartilhados da nuvem neste dispositivo. Cancelar = manter os dados locais e não substituir a nuvem.");
-          if (restore) {
-            await applyCloudData({ ...remote.data, revision: remote.revision });
-            cloudStatus("☁️ Dados da nuvem carregados");
-          } else {
-            cloudRevision = remote.revision;
-            cloudStatus("☁️ Conectado; dados locais preservados. Nenhum envio foi feito.");
-          }
-        }
-      } catch (error) {
-        cloudToken = ""; localStorage.removeItem(CLOUD_TOKEN_KEY);
-        cloudStatus("⚠️ " + error.message);
-        alert("Não foi possível conectar: " + error.message);
-      }
-    }
-    async function cloudRefresh() {
-      if (!cloudToken) { await cloudLogin(); return; }
-      if (!CLOUD_API_URL) return;
-      try {
-        const remote = await cloudRequest("/api/data");
-        if (remote.data && confirm("Substituir os dados deste dispositivo pela versão compartilhada da nuvem?")) {
-          await applyCloudData({ ...remote.data, revision: remote.revision });
-          cloudStatus("☁️ Atualizado com a nuvem");
-        }
-      } catch (error) { cloudStatus("⚠️ " + error.message); }
-    }
-\n    const save = () => {
+    const save = () => {
       try {
         const record = activeRecord();
         if (record) {
           record.name = S.nome?.trim() || "Checklist sem nome";
+          record.validUntil = S.validUntil || "";
           record.expiresAt = S.expiresAt || null;
           record.state = snapshot();
         }
         library.activeId = activeChecklistId;
         localStorage.setItem(KEY, JSON.stringify(S));
         localStorage.setItem(LIBRARY_KEY, JSON.stringify(library));
-        scheduleCloudSync();
       } catch (e) { }
+      scheduleExpiryCleanup();
     };
     const num = v => v === "" || v == null ? null : Number(v);
     const stockStatus = r => {
@@ -1455,7 +1498,7 @@
 <td class="n"><input type="number" min="0" inputmode="numeric" value="${esc(r.r)}" data-id="${r.id}" data-f="r" aria-label="Qtd. retorno"></td>
 <td class="n"><input type="number" min="0" inputmode="numeric" value="${esc(lossValue)}" data-id="${r.id}" data-f="l" aria-label="Perdas"></td>
 <td class="c"><span class="conference-options"><label>Sim <input type="checkbox" ${r.yes ? "checked" : ""} data-id="${r.id}" data-f="yes" aria-label="Conferido sim"></label><label>Não <input type="checkbox" ${r.no ? "checked" : ""} data-id="${r.id}" data-f="no" aria-label="Conferido não"></label><button type="button" class="sm danger" data-act="del" data-id="${r.id}" title="Apagar item do checklist">×</button></span></td>
-<td class="act"><button type="button" class="sm" data-act="rowphoto" data-id="${r.id}" title="Adicionar ou trocar foto">Foto</button> <button type="button" class="sm" data-act="up" data-id="${r.id}" title="Subir" ${i === 0 ? "disabled" : ""}>↑</button> <button type="button" class="sm" data-act="down" data-id="${r.id}" title="Descer" ${i === S.rows.length - 1 ? "disabled" : ""}>↓</button> <button type="button" class="sm" data-act="tobase" data-id="${r.id}" title="Salvar na base">Base</button> <button type="button" class="sm danger" data-act="del" data-id="${r.id}" title="Remover do checklist">×</button></td></tr>`;
+<td class="act"><button type="button" class="sm" data-act="up" data-id="${r.id}" title="Subir" ${i === 0 ? "disabled" : ""}>↑</button> <button type="button" class="sm" data-act="down" data-id="${r.id}" title="Descer" ${i === S.rows.length - 1 ? "disabled" : ""}>↓</button> <button type="button" class="sm" data-act="tobase" data-id="${r.id}" title="Salvar na base">Base</button> <button type="button" class="sm danger" data-act="del" data-id="${r.id}" title="Remover do checklist">×</button></td></tr>`;
       }).join("") || `<tr><td colspan="9" style="height:60px;text-align:center">Nenhum item. Use "Editar itens" para adicionar da base ou criar um item em branco.</td></tr>`;
       refreshItemSuggestions();
       calc();
@@ -1489,30 +1532,49 @@
     }
     function loadMeta() {
       document.querySelectorAll("[data-k]").forEach(i => i.value = S[i.dataset.k] || "");
+      const validity = $("validUntil");
+      if (validity) {
+        validity.value = S.validUntil || (S.expiresAt ? localDateValue(S.expiresAt) : "");
+        validity.min = localDateValue(Date.now());
+      }
       syncPrintMeta();
+    }
+    function restoreChecklistState(item) {
+      S = JSON.parse(JSON.stringify(item.state || {}));
+      S.base ??= [];
+      if (!Array.isArray(S.rows)) S.rows = [];
+      if (!S.orient) S.orient = "portrait";
+      S.validUntil = item.validUntil ?? S.validUntil ?? "";
+      S.expiresAt = item.expiresAt === undefined ? (S.expiresAt || null) : item.expiresAt;
+      ["nome", "evento", "data", "resp", "obs", "as1", "as2"].forEach(k => { if (S[k] == null) S[k] = ""; });
     }
     function renderChecklistMenu() {
       const list = $("checklistList");
       if (!list) return;
-      list.innerHTML = library.items.map(item => {
+      list.innerHTML = library.items.slice().reverse().map(item => {
         const count = item.state?.rows?.length || 0;
         const active = item.id === activeChecklistId;
+        const eventDetails = [item.state?.evento, displayDate(item.state?.data)].filter(Boolean).join(" • ");
+        const expiryLabel = item.validUntil
+          ? `Válida até ${displayDate(item.validUntil)}`
+          : item.expiresAt
+            ? `Expira em ${displayDate(localDateValue(item.expiresAt))}`
+            : "Sem validade";
         return `<button type="button" class="checklist-entry ${active ? "active" : ""}" data-checklist-id="${esc(item.id)}">
-          <span>${esc(item.name || "Checklist sem nome")}</span>
-          <small>${count} item${count === 1 ? "" : "s"}</small>
+          <span class="checklist-entry-main">
+            <strong>${esc(item.name || "Checklist sem nome")}</strong>
+            <small>${esc(eventDetails || "Sem detalhes do evento")}</small>
+          </span>
+          <small>${count} item${count === 1 ? "" : "s"} · ${esc(expiryLabel)}</small>
         </button>`;
-      }).join("");
+      }).join("") || `<p class="history-empty">Nenhuma checklist salva.</p>`;
     }
 
     function openChecklist(id) {
       if (!library.items.some(item => item.id === id)) return;
       save();
       activeChecklistId = id;
-      S = JSON.parse(JSON.stringify(activeRecord().state || {}));
-      S.base ??= [];
-      if (!Array.isArray(S.rows)) S.rows = [];
-      if (!S.orient) S.orient = "portrait";
-      ["nome", "evento", "data", "resp", "obs", "as1", "as2"].forEach(k => { if (S[k] == null) S[k] = ""; });
+      restoreChecklistState(activeRecord());
       editing = false;
       save();
       loadMeta();
@@ -1528,10 +1590,65 @@
         base: JSON.parse(JSON.stringify(S.base || [])),
         rows: [],
         orient: S.orient || "portrait",
-        retention: S.retention || "168",
+        validUntil: "",
         expiresAt: null,
         nome: "", evento: "", data: "", resp: "", obs: "", as1: "", as2: ""
       };
+    }
+    function showExpiryNotice(count) {
+      const notice = $("expiryNotice");
+      if (!notice) return;
+      const checklistWord = count === 1 ? "checklist vencida foi removida" : "checklists vencidas foram removidas";
+      notice.textContent = `${count} ${checklistWord} automaticamente.`;
+      notice.hidden = false;
+      clearTimeout(expiryNoticeTimer);
+      expiryNoticeTimer = setTimeout(() => { notice.hidden = true }, 8000);
+    }
+    function expireChecklists() {
+      const expired = library.items.filter(item => isExpired(item));
+      if (!expired.length) return 0;
+      const activeExpired = expired.some(item => item.id === activeChecklistId);
+      library.items = library.items.filter(item => !isExpired(item));
+      if (activeExpired) {
+        if (library.items.length) {
+          activeChecklistId = library.items[0].id;
+          restoreChecklistState(activeRecord());
+        } else {
+          activeChecklistId = uid();
+          S = blankChecklistState();
+          S.nome = "Nova checklist";
+          library.items.push({
+            id: activeChecklistId,
+            name: S.nome,
+            validUntil: "",
+            expiresAt: null,
+            state: snapshot()
+          });
+        }
+        editing = false;
+        loadMeta();
+        renderRows();
+        renderBase();
+        applyOrient();
+      }
+      save();
+      renderChecklistMenu();
+      showExpiryNotice(expired.length);
+      return expired.length;
+    }
+    function scheduleExpiryCleanup() {
+      clearTimeout(expiryTimer);
+      const expiries = library.items.map(expiryFor).filter(timestamp => timestamp !== null);
+      if (!expiries.length) {
+        expiryTimer = null;
+        return;
+      }
+      const nextExpiry = Math.min(...expiries);
+      const delay = Math.min(Math.max(0, nextExpiry - Date.now()), 2147483647);
+      expiryTimer = setTimeout(() => {
+        expiryTimer = null;
+        if (!expireChecklists()) scheduleExpiryCleanup();
+      }, delay);
     }
     function syncPrintMeta() {
       ["evento", "data", "resp"].forEach(k => {
@@ -1550,7 +1667,7 @@
       }
       if (!chunks.length) chunks.push([]);
 
-      $("printSheets").innerHTML = chunks.map((rows, pageIndex) => {
+      const sheetsHtml = chunks.map((rows, pageIndex) => {
         let ts = 0, tr = 0, tl = 0, ck = 0;
         const body = rows.map(r => {
           const s = num(r.s), x = num(r.r);
@@ -1567,6 +1684,8 @@
             <td style="text-align:center">Sim ${r.yes ? "&#9745;" : "&#9633;"} &nbsp; Não ${r.no ? "&#9745;" : "&#9633;"}</td>
           </tr>`;
         }).join("");
+        $("printSheets").innerHTML = sheetsHtml;
+        $("printPreviewSheets").innerHTML = sheetsHtml;
 
         return `<section class="print-sheet ${S.orient}">
           <h1>Checklist de Buffet</h1>
@@ -1603,12 +1722,10 @@
     document.addEventListener("input", e => {
       const t = e.target;
       pushUndo();
-      if (t.dataset.k) { S[t.dataset.k] = t.value }
-      if (t.id === "retention") {
-        const hours = Number(t.value);
-        S.expiresAt = hours > 0 ? Date.now() + hours * 60 * 60 * 1000 : null;
-      }
-      else if (t.dataset.id) {
+      if (t.dataset.k) {
+        S[t.dataset.k] = t.value;
+        if (t.dataset.k === "validUntil") S.expiresAt = expiryFromDate(t.value);
+      } else if (t.dataset.id) {
         const r = row(t.dataset.id); if (!r) return;
         if (t.dataset.f === "yes") { r.yes = t.checked; if (r.yes) r.no = false }
         else if (t.dataset.f === "no") { r.no = t.checked; if (r.no) r.yes = false }
@@ -1619,7 +1736,7 @@
       if (t.dataset.id && ["code", "cat", "desc"].includes(t.dataset.f)) refreshItemSuggestions();
       if (t.dataset.id && (t.dataset.f === "yes" || t.dataset.f === "no")) renderRows();
       save();
-      if (t.dataset.k === "nome") renderChecklistMenu();
+      if (t.dataset.k) renderChecklistMenu();
       syncPrintMeta(); calc();
     });
     function closeCategoryOptions(except) {
@@ -1692,48 +1809,26 @@
       const b = e.target.closest("button[data-act]"); if (!b) return;
       const a = b.dataset.act, id = b.dataset.id;
       pushUndo();
-      if (a === "photo" || a === "rowphoto") {
-        const input = document.createElement("input"); input.type = "file"; input.accept = "image/*";
-        input.onchange = async () => {
-          const file = input.files?.[0]; if (!file) return;
-          if (!file.type.startsWith("image/")) { alert("Selecione um arquivo de imagem."); return; }
-          if (!cloudToken) { alert("Conecte a sincronização pela nuvem antes de enviar fotos para o repositório."); return; }
-          const originalText = b.textContent;
-          b.disabled = true; b.textContent = "Enviando…";
-          try {
-            const dataUrl = await new Promise((resolve, reject) => {
-              const reader = new FileReader();
-              reader.onerror = () => reject(new Error("Não foi possível ler a imagem."));
-              reader.onload = () => {
-                const img = new Image();
-                img.onerror = () => reject(new Error("Não foi possível carregar esta imagem."));
-                img.onload = () => {
-                  const scale = Math.min(1, 1400 / Math.max(img.width, img.height));
-                  const canvas = document.createElement("canvas");
-                  canvas.width = Math.max(1, Math.round(img.width * scale));
-                  canvas.height = Math.max(1, Math.round(img.height * scale));
-                  canvas.getContext("2d").drawImage(img, 0, 0, canvas.width, canvas.height);
-                  resolve(canvas.toDataURL("image/jpeg", 0.78));
-                };
-                img.src = reader.result;
-              };
-              reader.readAsDataURL(file);
-            });
-            const uploaded = await cloudRequest("/api/images", {
-              method: "POST",
-              body: JSON.stringify({ image: dataUrl })
-            });
-            if (a === "rowphoto") { const item = row(id); if (!item) return; item.photo = uploaded.url; }
-            else { const item = S.base[+b.dataset.bi]; if (!item) return; item.photo = uploaded.url; }
-            save(); renderBase(); renderRows();
-            alert("Foto publicada no GitHub e disponível para os outros dispositivos.");
-          } catch (error) {
-            alert("Não foi possível publicar a foto: " + error.message);
-          } finally {
-            b.disabled = false; b.textContent = originalText;
-          }
+      if (a === "photo") {
+        const input = document.createElement("input");
+        input.type = "file";
+        input.accept = "image/*";
+        input.onchange = () => {
+          const file = input.files?.[0];
+          if (!file) return;
+          const reader = new FileReader();
+          reader.onload = () => {
+            const item = S.base[+b.dataset.bi];
+            if (!item) return;
+            item.photo = reader.result;
+            save();
+            renderBase();
+            renderRows();
+          };
+          reader.readAsDataURL(file);
         };
-        input.click(); return;
+        input.click();
+        return;
       }
       if (a === "del") { S.rows = S.rows.filter(r => r.id !== id) }
       else if (a === "up" || a === "down") { const i = S.rows.findIndex(r => r.id === id), j = a === "up" ? i - 1 : i + 1; if (j < 0 || j >= S.rows.length) return;[S.rows[i], S.rows[j]] = [S.rows[j], S.rows[i]] }
@@ -1746,86 +1841,33 @@
       save(); renderRows();
     });
     $("editBtn").onclick = () => { editing = !editing; $("editBtn").setAttribute("aria-pressed", editing); $("editBtn").textContent = editing ? "Concluir edição" : "Editar itens"; $("editTools").hidden = !editing; renderRows() };
+    const closePrintPreview = () => {
+      $("printPreview").hidden = true;
+      document.body.style.overflow = "";
+      $("previewBtn").focus();
+    };
+    $("previewBtn").onclick = () => {
+      syncPrintMeta();
+      $("printPreview").hidden = false;
+      document.body.style.overflow = "hidden";
+      $("closePreviewBtn").focus();
+    };
+    $("closePreviewBtn").onclick = closePrintPreview;
+    $("printPreview").addEventListener("click", e => {
+      if (e.target === $("printPreview")) closePrintPreview();
+    });
+    document.addEventListener("keydown", e => {
+      if (e.key === "Escape" && !$("printPreview").hidden) closePrintPreview();
+    });
+    $("previewPrintBtn").onclick = () => window.print();
     $("printBtn").onclick = () => window.print();
     $("saveBtn").onclick = () => {
       pushUndo();
-      const hours = Number(S.retention);
-      S.expiresAt = hours > 0 ? Date.now() + hours * 60 * 60 * 1000 : null;
       save();
-      const created = recordHistory();
-      save();
-      renderHistory();
       const button = $("saveBtn");
-      button.textContent = created ? "Versão registrada" : "Sem alterações";
+      button.textContent = "Checklist salva";
       setTimeout(() => { button.textContent = "Salvar checklist" }, 1800);
     };
-    $("exportBackupBtn").onclick = () => {
-      save();
-      const payload = {
-        app: "Checklist de Buffet",
-        formatVersion: 1,
-        exportedAt: new Date().toISOString(),
-        activeId: activeChecklistId,
-        library: JSON.parse(JSON.stringify(library))
-      };
-      const blob = new Blob([JSON.stringify(payload, null, 2)], { type: "application/json" });
-      const url = URL.createObjectURL(blob);
-      const link = document.createElement("a");
-      link.href = url;
-      link.download = "backup-checklist-buffet-" + new Date().toISOString().slice(0, 10) + ".json";
-      document.body.appendChild(link);
-      link.click();
-      link.remove();
-      URL.revokeObjectURL(url);
-    };
-    $("importBackupBtn").onclick = () => $("backupFile").click();
-    $("backupFile").onchange = async e => {
-      const file = e.target.files?.[0];
-      e.target.value = "";
-      if (!file) return;
-      if (file.size > 50 * 1024 * 1024) {
-        alert("O arquivo é muito grande. O limite para importação é 50 MB.");
-        return;
-      }
-      try {
-        const payload = JSON.parse(await file.text());
-        const items = payload?.library?.items;
-        if (payload?.app !== "Checklist de Buffet" || payload?.formatVersion !== 1 ||
-            !Array.isArray(items) || !items.length ||
-            !items.every(item => item && typeof item.id === "string" &&
-              item.state && Array.isArray(item.state.rows) && Array.isArray(item.state.base))) {
-          throw new Error("Formato de backup inválido.");
-        }
-        if (!confirm("Importar este backup? Os dados atuais deste navegador serão substituídos pelas checklists do arquivo.")) return;
-        const restored = JSON.parse(JSON.stringify(payload.library));
-        restored.items = restored.items.filter(item => !item.expiresAt || Date.now() <= Number(item.expiresAt));
-        if (!restored.items.length) throw new Error("O backup não contém checklists válidas dentro do prazo de armazenamento.");
-        library = restored;
-        activeChecklistId = restored.items.some(item => item.id === payload.activeId)
-          ? payload.activeId : restored.items[0].id;
-        library.activeId = activeChecklistId;
-        S = JSON.parse(JSON.stringify(activeRecord().state));
-        S.base ??= [];
-        S.rows ??= [];
-        save();
-        loadMeta();
-        renderRows();
-        renderBase();
-        renderChecklistMenu();
-        applyOrient();
-        alert("Backup restaurado com sucesso. As checklists, fotos e históricos foram recuperados.");
-      } catch (error) {
-        alert("Não foi possível importar o backup: " + (error.message || "arquivo inválido."));
-      }
-    };
-    $("historyBtn").onclick = () => { renderHistory(); $("historyDialog").showModal(); };
-    $("closeHistory").onclick = () => $("historyDialog").close();
-    $("historyList").addEventListener("click", e => {
-      const button = e.target.closest("[data-history-id]"); if (!button) return;
-      const entry = activeRecord()?.history?.find(item => item.id === button.dataset.historyId);
-      if (!entry || !confirm("Restaurar esta versão?")) return;
-      pushUndo(); S = JSON.parse(JSON.stringify(entry.state)); save(); loadMeta(); renderRows(); renderBase(); applyOrient(); $("historyDialog").close();
-    });
     const closeChecklistMenu = () => {
       $("checklistDrawer").classList.remove("open");
       $("drawerOverlay").hidden = true;
@@ -1848,8 +1890,8 @@
       const id = uid();
       S = blankChecklistState();
       activeChecklistId = id;
-      library.items.push({ id, name: "Nova checklist", expiresAt: null, state: snapshot(), history: [] });
       S.nome = "Nova checklist";
+      library.items.push({ id, name: S.nome, validUntil: "", expiresAt: null, state: snapshot() });
       save();
       loadMeta();
       renderRows();
@@ -1864,7 +1906,13 @@
       const id = uid();
       activeChecklistId = id;
       S = copy;
-      library.items.push({ id, name: copy.nome, expiresAt: copy.expiresAt || null, state: snapshot(), history: [] });
+      library.items.push({
+        id,
+        name: copy.nome,
+        validUntil: copy.validUntil || "",
+        expiresAt: copy.expiresAt || null,
+        state: snapshot()
+      });
       save();
       loadMeta();
       renderRows();
@@ -1874,6 +1922,8 @@
       if (library.items.length <= 1) {
         S.rows = [];
         ["nome", "evento", "data", "resp", "obs", "as1", "as2"].forEach(k => S[k] = "");
+        S.validUntil = "";
+        S.expiresAt = null;
         save();
         loadMeta();
         renderRows();
@@ -1885,7 +1935,7 @@
       save();
       library.items = library.items.filter(item => item.id !== activeChecklistId);
       activeChecklistId = library.items[0].id;
-      S = JSON.parse(JSON.stringify(activeRecord().state || {}));
+      restoreChecklistState(activeRecord());
       save();
       loadMeta();
       renderRows();
@@ -1905,23 +1955,21 @@
       S.rows = [];
       save(); loadMeta(); renderRows();
     };
+    document.addEventListener("visibilitychange", () => {
+      if (document.hidden) return;
+      expireChecklists();
+      scheduleExpiryCleanup();
+    });
     save();
     loadMeta(); renderRows(); renderBase(); renderChecklistMenu(); applyOrient();
-    $("cloudAccessBtn").onclick = () => cloudLogin();
-    if (cloudToken && CLOUD_API_URL) {
-      cloudStatus("☁️ Sessão salva — verificando nuvem…");
-      cloudRequest("/api/data").then(remote => {
-        cloudRevision = remote.revision || 0;
-        if (remote.data) cloudStatus("☁️ Conectado; use Atualizar para carregar alterações");
-        else cloudStatus("☁️ Conectado; nuvem vazia");
-      }).catch(error => {
-        if (error.status === 401) { cloudToken = ""; localStorage.removeItem(CLOUD_TOKEN_KEY); }
-        cloudStatus("⚠️ " + error.message);
+    if (expiredChecklistCount) showExpiryNotice(expiredChecklistCount);
+  </script>
+  <script>
+    if ("serviceWorker" in navigator && location.protocol !== "file:") {
+      window.addEventListener("load", () => {
+        navigator.serviceWorker.register("./service-worker.js")
+          .catch(error => console.error("Falha ao ativar suporte offline:", error));
       });
-      const refresh = document.createElement("button");
-      refresh.type = "button"; refresh.className = "sm"; refresh.textContent = "Atualizar da nuvem";
-      refresh.onclick = cloudRefresh;
-      $("cloudAccessBtn").after(refresh);
     }
   </script>
 
