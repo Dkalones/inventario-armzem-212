@@ -1,9 +1,0 @@
-name = "inventario-armzem-212"
-main = "src/index.js"
-compatibility_date = "2026-11-27"
-
-[[d1_databases]]
-binding = "DB"
-database_name = "armazem"
-database_id = "c795a01b-ab27-4006-a62b-78a51e566df4"
-migrations_dir = "migrations"
