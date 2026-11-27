@@ -1220,7 +1220,7 @@
     document.addEventListener('click', e => { const b = e.target.closest('.seg button'); if (!b) return; pushUndo(); S.orient = b.dataset.o; save(); applyOrient() });
 
     // Sincronização compartilhada: configure a URL após publicar o Worker.
-    const CLOUD_API_URL = ""; // Ex.: https://checklist-buffet-cloud.sua-conta.workers.dev
+    const CLOUD_API_URL = "https://inventario-armzem-212.claudeultron.workers.dev";
     const CLOUD_TOKEN_KEY = "checklist-buffet-cloud-token-v1";
     let cloudToken = localStorage.getItem(CLOUD_TOKEN_KEY) || "";
     let cloudRevision = 0;
@@ -1694,24 +1694,44 @@
       pushUndo();
       if (a === "photo" || a === "rowphoto") {
         const input = document.createElement("input"); input.type = "file"; input.accept = "image/*";
-        input.onchange = () => {
+        input.onchange = async () => {
           const file = input.files?.[0]; if (!file) return;
           if (!file.type.startsWith("image/")) { alert("Selecione um arquivo de imagem."); return; }
-          const reader = new FileReader();
-          reader.onload = () => {
-            const img = new Image();
-            img.onload = () => {
-              const scale = Math.min(1, 1400 / Math.max(img.width, img.height));
-              const canvas = document.createElement("canvas"); canvas.width = Math.max(1, Math.round(img.width * scale)); canvas.height = Math.max(1, Math.round(img.height * scale));
-              canvas.getContext("2d").drawImage(img, 0, 0, canvas.width, canvas.height);
-              const compressed = canvas.toDataURL("image/jpeg", 0.78);
-              if (a === "rowphoto") { const item = row(id); if (!item) return; item.photo = compressed; }
-              else { const item = S.base[+b.dataset.bi]; if (!item) return; item.photo = compressed; }
-              save(); renderBase(); renderRows();
-            };
-            img.onerror = () => alert("Não foi possível carregar esta imagem."); img.src = reader.result;
-          };
-          reader.readAsDataURL(file);
+          if (!cloudToken) { alert("Conecte a sincronização pela nuvem antes de enviar fotos para o repositório."); return; }
+          const originalText = b.textContent;
+          b.disabled = true; b.textContent = "Enviando…";
+          try {
+            const dataUrl = await new Promise((resolve, reject) => {
+              const reader = new FileReader();
+              reader.onerror = () => reject(new Error("Não foi possível ler a imagem."));
+              reader.onload = () => {
+                const img = new Image();
+                img.onerror = () => reject(new Error("Não foi possível carregar esta imagem."));
+                img.onload = () => {
+                  const scale = Math.min(1, 1400 / Math.max(img.width, img.height));
+                  const canvas = document.createElement("canvas");
+                  canvas.width = Math.max(1, Math.round(img.width * scale));
+                  canvas.height = Math.max(1, Math.round(img.height * scale));
+                  canvas.getContext("2d").drawImage(img, 0, 0, canvas.width, canvas.height);
+                  resolve(canvas.toDataURL("image/jpeg", 0.78));
+                };
+                img.src = reader.result;
+              };
+              reader.readAsDataURL(file);
+            });
+            const uploaded = await cloudRequest("/api/images", {
+              method: "POST",
+              body: JSON.stringify({ image: dataUrl })
+            });
+            if (a === "rowphoto") { const item = row(id); if (!item) return; item.photo = uploaded.url; }
+            else { const item = S.base[+b.dataset.bi]; if (!item) return; item.photo = uploaded.url; }
+            save(); renderBase(); renderRows();
+            alert("Foto publicada no GitHub e disponível para os outros dispositivos.");
+          } catch (error) {
+            alert("Não foi possível publicar a foto: " + error.message);
+          } finally {
+            b.disabled = false; b.textContent = originalText;
+          }
         };
         input.click(); return;
       }
