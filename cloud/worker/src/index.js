@@ -69,6 +69,41 @@ export default {
       return response({ token: await issueToken(env), expiresIn: 604800 });
     }
     if (url.pathname.startsWith("/api/") && !(await authorized(request, env))) return response({ error: "Sessão inválida ou expirada." }, 401);
+    if (url.pathname === "/api/images" && request.method === "POST") {
+      if (!env.GITHUB_TOKEN) return response({ error: "O segredo GITHUB_TOKEN ainda não foi configurado no Worker." }, 503);
+      let body;
+      try { body = await request.json(); } catch { return response({ error: "JSON inválido." }, 400); }
+      const match = /^data:image\\/(jpeg|png|webp);base64,([A-Za-z0-9+/=]+)$/.exec(String(body.image || ""));
+      if (!match) return response({ error: "Envie uma imagem JPEG, PNG ou WebP válida." }, 400);
+      const extension = match[1] === "jpeg" ? "jpg" : match[1];
+      const base64 = match[2];
+      if (base64.length > 6_000_000) return response({ error: "Imagem muito grande. Reduza o tamanho antes de enviar." }, 413);
+      const filename = crypto.randomUUID() + "." + extension;
+      const path = "assets/fotos/" + filename;
+      const githubResponse = await fetch("https://api.github.com/repos/Dkalones/inventario-armzem-212/contents/" + path, {
+        method: "PUT",
+        headers: {
+          "Accept": "application/vnd.github+json",
+          "Authorization": "Bearer " + env.GITHUB_TOKEN,
+          "X-GitHub-Api-Version": "2022-11-28",
+          "Content-Type": "application/json"
+        },
+        body: JSON.stringify({
+          message: "Adicionar foto do inventário",
+          content: base64,
+          branch: "main"
+        })
+      });
+      const githubResult = await githubResponse.json().catch(() => ({}));
+      if (!githubResponse.ok) {
+        return response({ error: githubResult.message || "O GitHub recusou o envio da imagem." }, githubResponse.status === 401 || githubResponse.status === 403 ? 502 : 500);
+      }
+      return response({
+        ok: true,
+        path,
+        url: "https://dkalones.github.io/inventario-armzem-212/" + path
+      }, 201);
+    }
     if (url.pathname === "/api/data" && request.method === "GET") {
       try { return response(await readData(env)); }
       catch (error) { return response({ error: error.message || "Não foi possível ler os dados." }, 500); }
