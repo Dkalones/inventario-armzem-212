@@ -73,7 +73,7 @@ export default {
       if (!env.GITHUB_TOKEN) return response({ error: "O segredo GITHUB_TOKEN ainda não foi configurado no Worker." }, 503);
       let body;
       try { body = await request.json(); } catch { return response({ error: "JSON inválido." }, 400); }
-      const match = /^data:image\\/(jpeg|png|webp);base64,([A-Za-z0-9+/=]+)$/.exec(String(body.image || ""));
+      const match = /^data:image\/(jpeg|png|webp);base64,([A-Za-z0-9+/=]+)$/.exec(String(body.image || ""));
       if (!match) return response({ error: "Envie uma imagem JPEG, PNG ou WebP válida." }, 400);
       const extension = match[1] === "jpeg" ? "jpg" : match[1];
       const base64 = match[2];
