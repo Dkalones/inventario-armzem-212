@@ -7,18 +7,18 @@ O site continua hospedado no GitHub Pages. A API roda em um Cloudflare Worker e 
 ```bash
 npm install -g wrangler
 wrangler login
-wrangler d1 create checklist-buffet
+(banco já criado no painel Cloudflare: `armazem`; não execute `d1 create` novamente)
 ```
 
-Copie o `database_id` retornado e substitua `PREENCHER_COM_O_ID_DO_D1` em `wrangler.toml`.
+O `database_id` e o nome `armazem` já estão preenchidos em `wrangler.toml`.
 
 ## 2. Criar as tabelas
 
 ```bash
-wrangler d1 execute checklist-buffet --remote --file=./migrations/0001_shared_data.sql
+npx wrangler d1 migrations apply armazem --remote
 ```
 
-Se você já executou a versão anterior da migration, remova as tabelas antigas ou aplique a migration atualizada manualmente no banco antes de publicar.
+Esse comando aplica as migrations pendentes da pasta `migrations/` e registra sua execução em `d1_migrations`.
 
 ## 3. Definir os segredos
 
