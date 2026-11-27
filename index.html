@@ -1092,8 +1092,9 @@
     </details>
 
     <div class="foot noprint">
-      <span>Perdas = saída − retorno. Tudo fica salvo neste navegador. Para imprimir, use o menu de impressão do
-        navegador (Ctrl+P).</span>
+      <span>Perdas = saída − retorno. Dados salvos neste dispositivo e, quando conectado, sincronizados na nuvem. Para imprimir, use Ctrl+P.</span>
+      <span id="cloudStatus" role="status" style="font-weight:700">☁️ Nuvem não configurada</span>
+      <button type="button" id="cloudAccessBtn" class="sm">Configurar acesso à nuvem</button>
     </div>
   </div>
 
@@ -1217,7 +1218,114 @@
       renderPrintSheets();
     }
     document.addEventListener('click', e => { const b = e.target.closest('.seg button'); if (!b) return; pushUndo(); S.orient = b.dataset.o; save(); applyOrient() });
-    const save = () => {
+
+    // Sincronização compartilhada: configure a URL após publicar o Worker.
+    const CLOUD_API_URL = ""; // Ex.: https://checklist-buffet-cloud.sua-conta.workers.dev
+    const CLOUD_TOKEN_KEY = "checklist-buffet-cloud-token-v1";
+    let cloudToken = localStorage.getItem(CLOUD_TOKEN_KEY) || "";
+    let cloudRevision = 0;
+    let cloudTimer = null;
+    let applyingCloudData = false;
+    let cloudBusy = false;
+    function cloudStatus(message) {
+      const el = $("cloudStatus");
+      if (el) el.textContent = message;
+    }
+    async function cloudRequest(path, options = {}) {
+      const headers = { "Content-Type": "application/json", ...(options.headers || {}) };
+      if (cloudToken) headers.Authorization = "Bearer " + cloudToken;
+      const res = await fetch(CLOUD_API_URL.replace(/\/$/, "") + path, { ...options, headers });
+      const body = await res.json().catch(() => ({}));
+      if (!res.ok) {
+        const error = new Error(body.error || "Falha na comunicação com a nuvem.");
+        error.status = res.status; error.conflict = !!body.conflict; error.revision = body.revision;
+        throw error;
+      }
+      return body;
+    }
+    function scheduleCloudSync() {
+      if (!cloudToken || !CLOUD_API_URL || applyingCloudData) return;
+      clearTimeout(cloudTimer);
+      cloudStatus("☁️ Alterações aguardando sincronização…");
+      cloudTimer = setTimeout(syncCloudNow, 1200);
+    }
+    async function syncCloudNow() {
+      if (!cloudToken || !CLOUD_API_URL || cloudBusy || applyingCloudData) return;
+      cloudBusy = true;
+      try {
+        const result = await cloudRequest("/api/data", {
+          method: "PUT",
+          body: JSON.stringify({ data: { library, activeChecklistId }, revision: cloudRevision })
+        });
+        cloudRevision = result.revision;
+        cloudStatus("☁️ Sincronizado " + new Date(result.updatedAt).toLocaleTimeString("pt-BR", { hour: "2-digit", minute: "2-digit" }));
+      } catch (error) {
+        if (error.status === 409) cloudStatus("⚠️ Conflito: atualize os dados da nuvem antes de salvar");
+        else if (error.status === 401) { cloudToken = ""; localStorage.removeItem(CLOUD_TOKEN_KEY); cloudStatus("🔒 Sessão expirada — entre novamente"); }
+        else cloudStatus("⚠️ Falha na sincronização: " + error.message);
+      } finally { cloudBusy = false; }
+    }
+    async function applyCloudData(remote) {
+      if (!remote?.library || !Array.isArray(remote.library.items) || !remote.library.items.length) throw new Error("A nuvem retornou dados inválidos.");
+      applyingCloudData = true;
+      try {
+        library = JSON.parse(JSON.stringify(remote.library));
+        activeChecklistId = remote.activeChecklistId && library.items.some(x => x.id === remote.activeChecklistId)
+          ? remote.activeChecklistId : (library.activeId || library.items[0].id);
+        library.activeId = activeChecklistId;
+        S = JSON.parse(JSON.stringify(activeRecord().state || {}));
+        S.base ??= []; S.rows ??= [];
+        save();
+        loadMeta(); renderRows(); renderBase(); renderChecklistMenu(); applyOrient();
+        cloudRevision = remote.revision || 0;
+      } finally { applyingCloudData = false; }
+    }
+    async function cloudLogin() {
+      if (!CLOUD_API_URL) {
+        alert("A API ainda não foi configurada. Publique o Worker e informe a URL em CLOUD_API_URL no index.html.");
+        return;
+      }
+      const code = prompt("Digite o código compartilhado de acesso:");
+      if (code == null || !code.trim()) return;
+      cloudStatus("☁️ Conectando…");
+      try {
+        const login = await cloudRequest("/api/login", { method: "POST", body: JSON.stringify({ code }) });
+        cloudToken = login.token;
+        localStorage.setItem(CLOUD_TOKEN_KEY, cloudToken);
+        const remote = await cloudRequest("/api/data");
+        if (!remote.data) {
+          const useLocal = confirm("A nuvem ainda está vazia. Enviar para ela as checklists, fotos e históricos deste dispositivo?");
+          if (!useLocal) { cloudStatus("☁️ Conectado; nuvem vazia"); return; }
+          cloudRevision = remote.revision || 0;
+          await syncCloudNow();
+        } else {
+          const restore = confirm("Já existem dados na nuvem. OK = carregar os dados compartilhados da nuvem neste dispositivo. Cancelar = manter os dados locais e não substituir a nuvem.");
+          if (restore) {
+            await applyCloudData({ ...remote.data, revision: remote.revision });
+            cloudStatus("☁️ Dados da nuvem carregados");
+          } else {
+            cloudRevision = remote.revision;
+            cloudStatus("☁️ Conectado; dados locais preservados. Nenhum envio foi feito.");
+          }
+        }
+      } catch (error) {
+        cloudToken = ""; localStorage.removeItem(CLOUD_TOKEN_KEY);
+        cloudStatus("⚠️ " + error.message);
+        alert("Não foi possível conectar: " + error.message);
+      }
+    }
+    async function cloudRefresh() {
+      if (!cloudToken) { await cloudLogin(); return; }
+      if (!CLOUD_API_URL) return;
+      try {
+        const remote = await cloudRequest("/api/data");
+        if (remote.data && confirm("Substituir os dados deste dispositivo pela versão compartilhada da nuvem?")) {
+          await applyCloudData({ ...remote.data, revision: remote.revision });
+          cloudStatus("☁️ Atualizado com a nuvem");
+        }
+      } catch (error) { cloudStatus("⚠️ " + error.message); }
+    }
+\n    const save = () => {
       try {
         const record = activeRecord();
         if (record) {
@@ -1228,6 +1336,7 @@
         library.activeId = activeChecklistId;
         localStorage.setItem(KEY, JSON.stringify(S));
         localStorage.setItem(LIBRARY_KEY, JSON.stringify(library));
+        scheduleCloudSync();
       } catch (e) { }
     };
     const num = v => v === "" || v == null ? null : Number(v);
@@ -1778,6 +1887,22 @@
     };
     save();
     loadMeta(); renderRows(); renderBase(); renderChecklistMenu(); applyOrient();
+    $("cloudAccessBtn").onclick = () => cloudLogin();
+    if (cloudToken && CLOUD_API_URL) {
+      cloudStatus("☁️ Sessão salva — verificando nuvem…");
+      cloudRequest("/api/data").then(remote => {
+        cloudRevision = remote.revision || 0;
+        if (remote.data) cloudStatus("☁️ Conectado; use Atualizar para carregar alterações");
+        else cloudStatus("☁️ Conectado; nuvem vazia");
+      }).catch(error => {
+        if (error.status === 401) { cloudToken = ""; localStorage.removeItem(CLOUD_TOKEN_KEY); }
+        cloudStatus("⚠️ " + error.message);
+      });
+      const refresh = document.createElement("button");
+      refresh.type = "button"; refresh.className = "sm"; refresh.textContent = "Atualizar da nuvem";
+      refresh.onclick = cloudRefresh;
+      $("cloudAccessBtn").after(refresh);
+    }
   </script>
 
 </body>
