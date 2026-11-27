@@ -7,7 +7,3 @@ binding = "DB"
 database_name = "checklist-buffet"
 database_id = "PREENCHER_COM_O_ID_DO_D1"
 migrations_dir = "migrations"
-
-[[r2_buckets]]
-binding = "PHOTOS"
-bucket_name = "checklist-buffet-photos"
