@@ -4,7 +4,8 @@ const CORS_HEADERS = {
   "Access-Control-Allow-Headers": "Content-Type,Authorization",
   "Access-Control-Max-Age": "86400"
 };
-const CHUNK_SIZE = 1_000_000; // abaixo do limite de 2 MB por valor/linha do D1
+const CHUNK_SIZE = 900_000; // bytes UTF-8 por linha, abaixo do limite de 2 MB do D1
+const MAX_PAYLOAD_BYTES = 40 * 1024 * 1024; // margem abaixo do limite de 50 MB por resultado
 
 function response(data, status = 200) {
   return new Response(JSON.stringify(data), {
@@ -80,10 +81,25 @@ export default {
       const currentRevision = current?.revision || 0;
       if (body.revision !== currentRevision) return response({ error: "Os dados foram alterados em outro dispositivo. Atualize antes de salvar.", conflict: true, revision: currentRevision }, 409);
       const serialized = JSON.stringify(body.data);
+      const encoder = new TextEncoder();
+      const totalBytes = encoder.encode(serialized).byteLength;
+      if (totalBytes > MAX_PAYLOAD_BYTES) return response({ error: "Os dados ultrapassam 40 MB. Reduza fotos/históricos ou faça uma limpeza antes de sincronizar." }, 413);
       const chunks = [];
-      for (let i = 0; i < serialized.length; i += CHUNK_SIZE) chunks.push(serialized.slice(i, i + CHUNK_SIZE));
+      let current = "";
+      let currentBytes = 0;
+      // Itera por pontos de código para nunca separar pares substitutos Unicode.
+      for (const character of serialized) {
+        const bytes = encoder.encode(character).byteLength;
+        if (currentBytes + bytes > CHUNK_SIZE && current) {
+          chunks.push(current);
+          current = "";
+          currentBytes = 0;
+        }
+        current += character;
+        currentBytes += bytes;
+      }
+      if (current) chunks.push(current);
       if (!chunks.length) chunks.push("{}");
-      if (chunks.length > 500) return response({ error: "O conjunto de dados excede o limite de sincronização por operação. Exporte um backup e reduza o histórico/fotos." }, 413);
       const now = new Date().toISOString();
       const nextRevision = currentRevision + 1;
       const statements = [
