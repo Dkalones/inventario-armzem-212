@@ -43,6 +43,19 @@ O comando informará o endereço `https://checklist-buffet-cloud.<sua-conta>.wor
 
 No `index.html`, preencha `CLOUD_API_URL` com a URL publicada pelo Worker. O site oferecerá login pelo código compartilhado.
 
+## 6. Publicar fotos no GitHub Pages
+
+O Worker também publica as fotos em `assets/fotos/` no próprio repositório, sem expor credenciais no navegador. Para habilitar:
+
+1. Crie um **Fine-grained personal access token** no GitHub, limitado ao repositório `Dkalones/inventario-armzem-212`, com permissão **Contents: Read and write**.
+2. No terminal com Wrangler autenticado, execute `npx wrangler secret put GITHUB_TOKEN` dentro de `cloud/worker` e cole o token quando solicitado. Nunca coloque esse token no HTML nem no repositório.
+3. Publique novamente o Worker com `npx wrangler deploy`.
+4. No GitHub, confirme que o Pages está publicado a partir da branch `main`. As imagens serão servidas em `https://dkalones.github.io/inventario-armzem-212/assets/fotos/...`.
+
+O site já aponta para o Worker configurado neste projeto. O envio de fotos exige que a pessoa esteja conectada à nuvem no sistema. O Worker grava cada foto como um arquivo independente e devolve a URL pública, que é salva no checklist.
+
+**Atenção:** cada foto publicada cria um commit no repositório e fica pública para quem tiver o endereço. Use apenas imagens apropriadas para publicação. O token precisa ter acesso somente a este repositório.
+
 ## API
 
 - `GET /api/health` — verificação pública.
