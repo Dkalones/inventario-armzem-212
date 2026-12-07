@@ -1,0 +1,828 @@
+[
+  {
+    "id": 1,
+    "arquivo": "item-001.jpg",
+    "origem": "WhatsApp Image 2026-11-27 at 10.10.17 AM.jpeg",
+    "largura": 675,
+    "altura": 1200
+  },
+  {
+    "id": 2,
+    "arquivo": "item-002.jpg",
+    "origem": "WhatsApp Image 2026-11-27 at 10.11.17 AM.jpeg",
+    "largura": 1200,
+    "altura": 675
+  },
+  {
+    "id": 3,
+    "arquivo": "item-003.jpg",
+    "origem": "WhatsApp Image 2026-11-27 at 10.11.51 AM.jpeg",
+    "largura": 1200,
+    "altura": 675
+  },
+  {
+    "id": 4,
+    "arquivo": "item-004.jpg",
+    "origem": "WhatsApp Image 2026-11-27 at 10.14.14 AM.jpeg",
+    "largura": 1200,
+    "altura": 675
+  },
+  {
+    "id": 5,
+    "arquivo": "item-005.jpg",
+    "origem": "WhatsApp Image 2026-11-27 at 10.17.42 AM.jpeg",
+    "largura": 1200,
+    "altura": 675
+  },
+  {
+    "id": 6,
+    "arquivo": "item-006.jpg",
+    "origem": "WhatsApp Image 2026-11-27 at 10.18.26 AM.jpeg",
+    "largura": 1200,
+    "altura": 675
+  },
+  {
+    "id": 7,
+    "arquivo": "item-007.jpg",
+    "origem": "WhatsApp Image 2026-11-27 at 10.19.41 AM.jpeg",
+    "largura": 1200,
+    "altura": 675
+  },
+  {
+    "id": 8,
+    "arquivo": "item-008.jpg",
+    "origem": "WhatsApp Image 2026-11-27 at 10.20.37 AM.jpeg",
+    "largura": 1200,
+    "altura": 675
+  },
+  {
+    "id": 9,
+    "arquivo": "item-009.jpg",
+    "origem": "WhatsApp Image 2026-11-27 at 10.21.04 AM.jpeg",
+    "largura": 1200,
+    "altura": 675
+  },
+  {
+    "id": 10,
+    "arquivo": "item-010.jpg",
+    "origem": "WhatsApp Image 2026-11-27 at 10.21.41 AM.jpeg",
+    "largura": 1200,
+    "altura": 675
+  },
+  {
+    "id": 11,
+    "arquivo": "item-011.jpg",
+    "origem": "WhatsApp Image 2026-11-27 at 10.22.53 AM.jpeg",
+    "largura": 1200,
+    "altura": 675
+  },
+  {
+    "id": 12,
+    "arquivo": "item-012.jpg",
+    "origem": "WhatsApp Image 2026-11-27 at 10.23.17 AM.jpeg",
+    "largura": 1200,
+    "altura": 675
+  },
+  {
+    "id": 13,
+    "arquivo": "item-013.jpg",
+    "origem": "WhatsApp Image 2026-11-27 at 10.23.45 AM.jpeg",
+    "largura": 1200,
+    "altura": 675
+  },
+  {
+    "id": 14,
+    "arquivo": "item-014.jpg",
+    "origem": "WhatsApp Image 2026-11-27 at 10.24.42 AM.jpeg",
+    "largura": 1200,
+    "altura": 675
+  },
+  {
+    "id": 15,
+    "arquivo": "item-015.jpg",
+    "origem": "WhatsApp Image 2026-11-27 at 10.26.27 AM.jpeg",
+    "largura": 1200,
+    "altura": 675
+  },
+  {
+    "id": 16,
+    "arquivo": "item-016.jpg",
+    "origem": "WhatsApp Image 2026-11-27 at 10.28.21 AM.jpeg",
+    "largura": 1200,
+    "altura": 675
+  },
+  {
+    "id": 17,
+    "arquivo": "item-017.jpg",
+    "origem": "WhatsApp Image 2026-11-27 at 10.28.50 AM.jpeg",
+    "largura": 1200,
+    "altura": 675
+  },
+  {
+    "id": 18,
+    "arquivo": "item-018.jpg",
+    "origem": "WhatsApp Image 2026-11-27 at 10.29.41 AM.jpeg",
+    "largura": 1200,
+    "altura": 675
+  },
+  {
+    "id": 19,
+    "arquivo": "item-019.jpg",
+    "origem": "WhatsApp Image 2026-11-27 at 10.30.01 AM.jpeg",
+    "largura": 675,
+    "altura": 1200
+  },
+  {
+    "id": 20,
+    "arquivo": "item-020.jpg",
+    "origem": "WhatsApp Image 2026-11-27 at 10.30.55 AM.jpeg",
+    "largura": 675,
+    "altura": 1200
+  },
+  {
+    "id": 21,
+    "arquivo": "item-021.jpg",
+    "origem": "WhatsApp Image 2026-11-27 at 10.31.17 AM.jpeg",
+    "largura": 675,
+    "altura": 1200
+  },
+  {
+    "id": 22,
+    "arquivo": "item-022.jpg",
+    "origem": "WhatsApp Image 2026-11-27 at 10.33.30 AM.jpeg",
+    "largura": 675,
+    "altura": 1200
+  },
+  {
+    "id": 23,
+    "arquivo": "item-023.jpg",
+    "origem": "WhatsApp Image 2026-11-27 at 10.34.49 AM.jpeg",
+    "largura": 675,
+    "altura": 1200
+  },
+  {
+    "id": 24,
+    "arquivo": "item-024.jpg",
+    "origem": "WhatsApp Image 2026-11-27 at 10.35.55 AM.jpeg",
+    "largura": 675,
+    "altura": 1200
+  },
+  {
+    "id": 25,
+    "arquivo": "item-025.jpg",
+    "origem": "WhatsApp Image 2026-11-27 at 10.37.02 AM.jpeg",
+    "largura": 1200,
+    "altura": 675
+  },
+  {
+    "id": 26,
+    "arquivo": "item-026.jpg",
+    "origem": "WhatsApp Image 2026-11-27 at 10.38.42 AM.jpeg",
+    "largura": 675,
+    "altura": 1200
+  },
+  {
+    "id": 27,
+    "arquivo": "item-027.jpg",
+    "origem": "WhatsApp Image 2026-11-27 at 10.40.42 AM.jpeg",
+    "largura": 675,
+    "altura": 1200
+  },
+  {
+    "id": 28,
+    "arquivo": "item-028.jpg",
+    "origem": "WhatsApp Image 2026-11-27 at 10.42.03 AM.jpeg",
+    "largura": 1200,
+    "altura": 675
+  },
+  {
+    "id": 29,
+    "arquivo": "item-029.jpg",
+    "origem": "WhatsApp Image 2026-11-27 at 10.42.57 AM.jpeg",
+    "largura": 1200,
+    "altura": 675
+  },
+  {
+    "id": 30,
+    "arquivo": "item-030.jpg",
+    "origem": "WhatsApp Image 2026-11-27 at 10.43.17 AM.jpeg",
+    "largura": 1200,
+    "altura": 675
+  },
+  {
+    "id": 31,
+    "arquivo": "item-031.jpg",
+    "origem": "WhatsApp Image 2026-11-27 at 10.44.03 AM.jpeg",
+    "largura": 1200,
+    "altura": 675
+  },
+  {
+    "id": 32,
+    "arquivo": "item-032.jpg",
+    "origem": "WhatsApp Image 2026-11-27 at 10.44.49 AM.jpeg",
+    "largura": 675,
+    "altura": 1200
+  },
+  {
+    "id": 33,
+    "arquivo": "item-033.jpg",
+    "origem": "WhatsApp Image 2026-11-27 at 10.47.05 AM.jpeg",
+    "largura": 675,
+    "altura": 1200
+  },
+  {
+    "id": 34,
+    "arquivo": "item-034.jpg",
+    "origem": "WhatsApp Image 2026-11-27 at 10.52.03 AM.jpeg",
+    "largura": 675,
+    "altura": 1200
+  },
+  {
+    "id": 35,
+    "arquivo": "item-035.jpg",
+    "origem": "WhatsApp Image 2026-11-27 at 10.53.50 AM.jpeg",
+    "largura": 1200,
+    "altura": 675
+  },
+  {
+    "id": 36,
+    "arquivo": "item-036.jpg",
+    "origem": "WhatsApp Image 2026-11-27 at 10.58.58 AM.jpeg",
+    "largura": 1200,
+    "altura": 675
+  },
+  {
+    "id": 37,
+    "arquivo": "item-037.jpg",
+    "origem": "WhatsApp Image 2026-11-27 at 10.59.57 AM.jpeg",
+    "largura": 1200,
+    "altura": 675
+  },
+  {
+    "id": 38,
+    "arquivo": "item-038.jpg",
+    "origem": "WhatsApp Image 2026-11-27 at 11.01.39 AM.jpeg",
+    "largura": 675,
+    "altura": 1200
+  },
+  {
+    "id": 39,
+    "arquivo": "item-039.jpg",
+    "origem": "WhatsApp Image 2026-11-27 at 11.03.35 AM.jpeg",
+    "largura": 675,
+    "altura": 1200
+  },
+  {
+    "id": 40,
+    "arquivo": "item-040.jpg",
+    "origem": "WhatsApp Image 2026-11-27 at 11.04.45 AM.jpeg",
+    "largura": 675,
+    "altura": 1200
+  },
+  {
+    "id": 41,
+    "arquivo": "item-041.jpg",
+    "origem": "WhatsApp Image 2026-11-27 at 11.07.52 AM.jpeg",
+    "largura": 675,
+    "altura": 1200
+  },
+  {
+    "id": 42,
+    "arquivo": "item-042.jpg",
+    "origem": "WhatsApp Image 2026-11-27 at 11.08.58 AM.jpeg",
+    "largura": 675,
+    "altura": 1200
+  },
+  {
+    "id": 43,
+    "arquivo": "item-043.jpg",
+    "origem": "WhatsApp Image 2026-11-27 at 11.09.47 AM.jpeg",
+    "largura": 675,
+    "altura": 1200
+  },
+  {
+    "id": 44,
+    "arquivo": "item-044.jpg",
+    "origem": "WhatsApp Image 2026-11-27 at 11.12.07 AM.jpeg",
+    "largura": 675,
+    "altura": 1200
+  },
+  {
+    "id": 45,
+    "arquivo": "item-045.jpg",
+    "origem": "WhatsApp Image 2026-11-27 at 11.12.39 AM.jpeg",
+    "largura": 675,
+    "altura": 1200
+  },
+  {
+    "id": 46,
+    "arquivo": "item-046.jpg",
+    "origem": "WhatsApp Image 2026-11-27 at 11.15.01 AM.jpeg",
+    "largura": 675,
+    "altura": 1200
+  },
+  {
+    "id": 47,
+    "arquivo": "item-047.jpg",
+    "origem": "WhatsApp Image 2026-11-27 at 11.18.55 AM.jpeg",
+    "largura": 675,
+    "altura": 1200
+  },
+  {
+    "id": 48,
+    "arquivo": "item-048.jpg",
+    "origem": "WhatsApp Image 2026-11-27 at 11.20.46 AM.jpeg",
+    "largura": 675,
+    "altura": 1200
+  },
+  {
+    "id": 49,
+    "arquivo": "item-049.jpg",
+    "origem": "WhatsApp Image 2026-11-27 at 11.23.23 AM.jpeg",
+    "largura": 675,
+    "altura": 1200
+  },
+  {
+    "id": 50,
+    "arquivo": "item-050.jpg",
+    "origem": "WhatsApp Image 2026-11-27 at 11.23.53 AM.jpeg",
+    "largura": 675,
+    "altura": 1200
+  },
+  {
+    "id": 51,
+    "arquivo": "item-051.jpg",
+    "origem": "WhatsApp Image 2026-11-27 at 11.26.12 AM.jpeg",
+    "largura": 675,
+    "altura": 1200
+  },
+  {
+    "id": 52,
+    "arquivo": "item-052.jpg",
+    "origem": "WhatsApp Image 2026-11-27 at 11.28.13 AM.jpeg",
+    "largura": 1200,
+    "altura": 675
+  },
+  {
+    "id": 53,
+    "arquivo": "item-053.jpg",
+    "origem": "WhatsApp Image 2026-11-27 at 11.28.52 AM.jpeg",
+    "largura": 1200,
+    "altura": 675
+  },
+  {
+    "id": 54,
+    "arquivo": "item-054.jpg",
+    "origem": "WhatsApp Image 2026-11-27 at 11.29.17 AM.jpeg",
+    "largura": 1200,
+    "altura": 675
+  },
+  {
+    "id": 55,
+    "arquivo": "item-055.jpg",
+    "origem": "WhatsApp Image 2026-11-27 at 11.30.02 AM.jpeg",
+    "largura": 675,
+    "altura": 1200
+  },
+  {
+    "id": 56,
+    "arquivo": "item-056.jpg",
+    "origem": "WhatsApp Image 2026-11-27 at 11.30.51 AM.jpeg",
+    "largura": 675,
+    "altura": 1200
+  },
+  {
+    "id": 57,
+    "arquivo": "item-057.jpg",
+    "origem": "WhatsApp Image 2026-11-27 at 11.31.32 AM.jpeg",
+    "largura": 675,
+    "altura": 1200
+  },
+  {
+    "id": 58,
+    "arquivo": "item-058.jpg",
+    "origem": "WhatsApp Image 2026-11-27 at 11.32.09 AM.jpeg",
+    "largura": 675,
+    "altura": 1200
+  },
+  {
+    "id": 59,
+    "arquivo": "item-059.jpg",
+    "origem": "WhatsApp Image 2026-11-27 at 11.32.38 AM.jpeg",
+    "largura": 675,
+    "altura": 1200
+  },
+  {
+    "id": 60,
+    "arquivo": "item-060.jpg",
+    "origem": "WhatsApp Image 2026-11-27 at 11.32.47 AM.jpeg",
+    "largura": 675,
+    "altura": 1200
+  },
+  {
+    "id": 61,
+    "arquivo": "item-061.jpg",
+    "origem": "WhatsApp Image 2026-11-27 at 11.33.25 AM.jpeg",
+    "largura": 675,
+    "altura": 1200
+  },
+  {
+    "id": 62,
+    "arquivo": "item-062.jpg",
+    "origem": "WhatsApp Image 2026-11-27 at 11.34.32 AM.jpeg",
+    "largura": 675,
+    "altura": 1200
+  },
+  {
+    "id": 63,
+    "arquivo": "item-063.jpg",
+    "origem": "WhatsApp Image 2026-11-27 at 11.36.10 AM.jpeg",
+    "largura": 675,
+    "altura": 1200
+  },
+  {
+    "id": 64,
+    "arquivo": "item-064.jpg",
+    "origem": "WhatsApp Image 2026-11-27 at 11.36.19 AM.jpeg",
+    "largura": 675,
+    "altura": 1200
+  },
+  {
+    "id": 65,
+    "arquivo": "item-065.jpg",
+    "origem": "WhatsApp Image 2026-11-27 at 11.36.50 AM.jpeg",
+    "largura": 675,
+    "altura": 1200
+  },
+  {
+    "id": 66,
+    "arquivo": "item-066.jpg",
+    "origem": "WhatsApp Image 2026-11-27 at 11.37.20 AM.jpeg",
+    "largura": 675,
+    "altura": 1200
+  },
+  {
+    "id": 67,
+    "arquivo": "item-067.jpg",
+    "origem": "WhatsApp Image 2026-11-27 at 11.37.54 AM.jpeg",
+    "largura": 675,
+    "altura": 1200
+  },
+  {
+    "id": 68,
+    "arquivo": "item-068.jpg",
+    "origem": "WhatsApp Image 2026-11-27 at 11.38.39 AM.jpeg",
+    "largura": 675,
+    "altura": 1200
+  },
+  {
+    "id": 69,
+    "arquivo": "item-069.jpg",
+    "origem": "WhatsApp Image 2026-11-27 at 11.39.35 AM.jpeg",
+    "largura": 675,
+    "altura": 1200
+  },
+  {
+    "id": 70,
+    "arquivo": "item-070.jpg",
+    "origem": "WhatsApp Image 2026-11-27 at 11.40.05 AM.jpeg",
+    "largura": 675,
+    "altura": 1200
+  },
+  {
+    "id": 71,
+    "arquivo": "item-071.jpg",
+    "origem": "WhatsApp Image 2026-11-27 at 11.40.32 AM.jpeg",
+    "largura": 675,
+    "altura": 1200
+  },
+  {
+    "id": 72,
+    "arquivo": "item-072.jpg",
+    "origem": "WhatsApp Image 2026-11-27 at 11.43.24 AM.jpeg",
+    "largura": 675,
+    "altura": 1200
+  },
+  {
+    "id": 73,
+    "arquivo": "item-073.jpg",
+    "origem": "WhatsApp Image 2026-11-27 at 11.44.13 AM.jpeg",
+    "largura": 675,
+    "altura": 1200
+  },
+  {
+    "id": 74,
+    "arquivo": "item-074.jpg",
+    "origem": "WhatsApp Image 2026-11-27 at 11.44.43 AM.jpeg",
+    "largura": 1200,
+    "altura": 675
+  },
+  {
+    "id": 75,
+    "arquivo": "item-075.jpg",
+    "origem": "WhatsApp Image 2026-11-27 at 11.45.11 AM.jpeg",
+    "largura": 1200,
+    "altura": 675
+  },
+  {
+    "id": 76,
+    "arquivo": "item-076.jpg",
+    "origem": "WhatsApp Image 2026-11-27 at 11.46.16 AM.jpeg",
+    "largura": 675,
+    "altura": 1200
+  },
+  {
+    "id": 77,
+    "arquivo": "item-077.jpg",
+    "origem": "WhatsApp Image 2026-11-27 at 11.46.48 AM.jpeg",
+    "largura": 1200,
+    "altura": 675
+  },
+  {
+    "id": 78,
+    "arquivo": "item-078.jpg",
+    "origem": "WhatsApp Image 2026-11-27 at 11.47.02 AM.jpeg",
+    "largura": 1200,
+    "altura": 675
+  },
+  {
+    "id": 79,
+    "arquivo": "item-079.jpg",
+    "origem": "WhatsApp Image 2026-11-27 at 11.47.18 AM.jpeg",
+    "largura": 1200,
+    "altura": 675
+  },
+  {
+    "id": 80,
+    "arquivo": "item-080.jpg",
+    "origem": "WhatsApp Image 2026-11-27 at 11.47.33 AM.jpeg",
+    "largura": 1200,
+    "altura": 675
+  },
+  {
+    "id": 81,
+    "arquivo": "item-081.jpg",
+    "origem": "WhatsApp Image 2026-11-27 at 11.48.00 AM.jpeg",
+    "largura": 675,
+    "altura": 1200
+  },
+  {
+    "id": 82,
+    "arquivo": "item-082.jpg",
+    "origem": "WhatsApp Image 2026-11-27 at 11.48.13 AM.jpeg",
+    "largura": 675,
+    "altura": 1200
+  },
+  {
+    "id": 83,
+    "arquivo": "item-083.jpg",
+    "origem": "WhatsApp Image 2026-11-27 at 11.48.36 AM.jpeg",
+    "largura": 675,
+    "altura": 1200
+  },
+  {
+    "id": 84,
+    "arquivo": "item-084.jpg",
+    "origem": "WhatsApp Image 2026-11-27 at 11.49.09 AM.jpeg",
+    "largura": 675,
+    "altura": 1200
+  },
+  {
+    "id": 85,
+    "arquivo": "item-085.jpg",
+    "origem": "WhatsApp Image 2026-11-27 at 11.49.20 AM.jpeg",
+    "largura": 675,
+    "altura": 1200
+  },
+  {
+    "id": 86,
+    "arquivo": "item-086.jpg",
+    "origem": "WhatsApp Image 2026-11-27 at 11.49.40 AM.jpeg",
+    "largura": 675,
+    "altura": 1200
+  },
+  {
+    "id": 87,
+    "arquivo": "item-087.jpg",
+    "origem": "WhatsApp Image 2026-11-27 at 11.49.56 AM.jpeg",
+    "largura": 675,
+    "altura": 1200
+  },
+  {
+    "id": 88,
+    "arquivo": "item-088.jpg",
+    "origem": "WhatsApp Image 2026-11-27 at 11.50.45 AM.jpeg",
+    "largura": 675,
+    "altura": 1200
+  },
+  {
+    "id": 89,
+    "arquivo": "item-089.jpg",
+    "origem": "WhatsApp Image 2026-11-27 at 11.51.13 AM.jpeg",
+    "largura": 675,
+    "altura": 1200
+  },
+  {
+    "id": 90,
+    "arquivo": "item-090.jpg",
+    "origem": "WhatsApp Image 2026-11-27 at 11.52.13 AM.jpeg",
+    "largura": 675,
+    "altura": 1200
+  },
+  {
+    "id": 91,
+    "arquivo": "item-091.jpg",
+    "origem": "WhatsApp Image 2026-11-27 at 11.52.42 AM.jpeg",
+    "largura": 675,
+    "altura": 1200
+  },
+  {
+    "id": 92,
+    "arquivo": "item-092.jpg",
+    "origem": "WhatsApp Image 2026-11-27 at 11.53.22 AM.jpeg",
+    "largura": 675,
+    "altura": 1200
+  },
+  {
+    "id": 93,
+    "arquivo": "item-093.jpg",
+    "origem": "WhatsApp Image 2026-11-27 at 11.53.48 AM.jpeg",
+    "largura": 675,
+    "altura": 1200
+  },
+  {
+    "id": 94,
+    "arquivo": "item-094.jpg",
+    "origem": "WhatsApp Image 2026-11-27 at 11.54.41 AM.jpeg",
+    "largura": 675,
+    "altura": 1200
+  },
+  {
+    "id": 95,
+    "arquivo": "item-095.jpg",
+    "origem": "WhatsApp Image 2026-11-27 at 11.57.35 AM.jpeg",
+    "largura": 675,
+    "altura": 1200
+  },
+  {
+    "id": 96,
+    "arquivo": "item-096.jpg",
+    "origem": "WhatsApp Image 2026-11-27 at 11.57.56 AM.jpeg",
+    "largura": 675,
+    "altura": 1200
+  },
+  {
+    "id": 97,
+    "arquivo": "item-097.jpg",
+    "origem": "WhatsApp Image 2026-11-27 at 11.58.13 AM.jpeg",
+    "largura": 675,
+    "altura": 1200
+  },
+  {
+    "id": 98,
+    "arquivo": "item-098.jpg",
+    "origem": "WhatsApp Image 2026-11-27 at 11.59.43 AM.jpeg",
+    "largura": 675,
+    "altura": 1200
+  },
+  {
+    "id": 99,
+    "arquivo": "item-099.jpg",
+    "origem": "WhatsApp Image 2026-11-27 at 12.00.27 PM.jpeg",
+    "largura": 675,
+    "altura": 1200
+  },
+  {
+    "id": 100,
+    "arquivo": "item-100.jpg",
+    "origem": "WhatsApp Image 2026-11-27 at 12.00.39 PM.jpeg",
+    "largura": 675,
+    "altura": 1200
+  },
+  {
+    "id": 101,
+    "arquivo": "item-101.jpg",
+    "origem": "WhatsApp Image 2026-11-27 at 12.00.54 PM.jpeg",
+    "largura": 675,
+    "altura": 1200
+  },
+  {
+    "id": 102,
+    "arquivo": "item-102.jpg",
+    "origem": "WhatsApp Image 2026-11-27 at 12.02.21 PM.jpeg",
+    "largura": 675,
+    "altura": 1200
+  },
+  {
+    "id": 103,
+    "arquivo": "item-103.jpg",
+    "origem": "WhatsApp Image 2026-11-27 at 12.03.19 PM.jpeg",
+    "largura": 675,
+    "altura": 1200
+  },
+  {
+    "id": 104,
+    "arquivo": "item-104.jpg",
+    "origem": "WhatsApp Image 2026-11-27 at 12.03.48 PM.jpeg",
+    "largura": 675,
+    "altura": 1200
+  },
+  {
+    "id": 105,
+    "arquivo": "item-105.jpg",
+    "origem": "WhatsApp Image 2026-11-27 at 12.04.09 PM.jpeg",
+    "largura": 675,
+    "altura": 1200
+  },
+  {
+    "id": 106,
+    "arquivo": "item-106.jpg",
+    "origem": "WhatsApp Image 2026-11-27 at 12.06.15 PM.jpeg",
+    "largura": 675,
+    "altura": 1200
+  },
+  {
+    "id": 107,
+    "arquivo": "item-107.jpg",
+    "origem": "WhatsApp Image 2026-11-27 at 12.06.31 PM.jpeg",
+    "largura": 675,
+    "altura": 1200
+  },
+  {
+    "id": 108,
+    "arquivo": "item-108.jpg",
+    "origem": "WhatsApp Image 2026-11-27 at 12.06.50 PM.jpeg",
+    "largura": 675,
+    "altura": 1200
+  },
+  {
+    "id": 109,
+    "arquivo": "item-109.jpg",
+    "origem": "WhatsApp Image 2026-11-27 at 12.07.16 PM.jpeg",
+    "largura": 675,
+    "altura": 1200
+  },
+  {
+    "id": 110,
+    "arquivo": "item-110.jpg",
+    "origem": "WhatsApp Image 2026-11-27 at 12.56.19 PM.jpeg",
+    "largura": 675,
+    "altura": 1200
+  },
+  {
+    "id": 111,
+    "arquivo": "item-111.jpg",
+    "origem": "WhatsApp Image 2026-11-27 at 1.03.38 PM.jpeg",
+    "largura": 675,
+    "altura": 1200
+  },
+  {
+    "id": 112,
+    "arquivo": "item-112.jpg",
+    "origem": "WhatsApp Image 2026-11-27 at 1.03.58 PM.jpeg",
+    "largura": 675,
+    "altura": 1200
+  },
+  {
+    "id": 113,
+    "arquivo": "item-113.jpg",
+    "origem": "WhatsApp Image 2026-11-27 at 1.04.35 PM.jpeg",
+    "largura": 675,
+    "altura": 1200
+  },
+  {
+    "id": 114,
+    "arquivo": "item-114.jpg",
+    "origem": "WhatsApp Image 2026-11-27 at 1.09.42 PM.jpeg",
+    "largura": 675,
+    "altura": 1200
+  },
+  {
+    "id": 115,
+    "arquivo": "item-115.jpg",
+    "origem": "WhatsApp Image 2026-11-27 at 1.10.47 PM.jpeg",
+    "largura": 675,
+    "altura": 1200
+  },
+  {
+    "id": 116,
+    "arquivo": "item-116.jpg",
+    "origem": "WhatsApp Image 2026-11-27 at 1.15.40 PM.jpeg",
+    "largura": 675,
+    "altura": 1200
+  },
+  {
+    "id": 117,
+    "arquivo": "item-117.jpg",
+    "origem": "WhatsApp Image 2026-11-27 at 1.16.21 PM.jpeg",
+    "largura": 675,
+    "altura": 1200
+  },
+  {
+    "id": 118,
+    "arquivo": "item-118.jpg",
+    "origem": "WhatsApp Image 2026-11-27 at 1.17.16 PM.jpeg",
+    "largura": 675,
+    "altura": 1200
+  }
+]
