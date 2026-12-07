@@ -1377,6 +1377,21 @@
       S.validUntil ??= activeRecord().validUntil || "";
       if (activeRecord().expiresAt !== undefined) S.expiresAt = activeRecord().expiresAt;
     }
+    function normalizeInventoryPhotoPaths(state) {
+      if (!state || typeof state !== "object") return;
+      const normalize = value => typeof value === "string"
+        ? value.replace(/^\\.?\\/?images\\/inventario\\//, "public/images/inventario/")
+        : value;
+      if (Array.isArray(state.base)) {
+        state.base.forEach(item => { if (item) item.photo = normalize(item.photo); });
+      }
+      if (Array.isArray(state.rows)) {
+        state.rows.forEach(row => { if (row) row.photo = normalize(row.photo); });
+      }
+    }
+    normalizeInventoryPhotoPaths(S);
+    library.items.forEach(record => normalizeInventoryPhotoPaths(record.state));
+
     function seedInventoryPhotos(base) {
       if (!Array.isArray(base)) return;
       for (let i = 1; i <= 118; i++) {
