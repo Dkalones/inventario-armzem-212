@@ -837,28 +837,102 @@
     }
 
     @media (max-width:760px) {
+      body {
+        padding: 18px 12px 32px;
+        padding-left: max(12px, env(safe-area-inset-left, 0px));
+        padding-right: max(12px, env(safe-area-inset-right, 0px));
+        font-size: 14px;
+      }
+
+      .page { width: 100%; max-width: none; }
+      h1 { font-size: clamp(19px, 5vw, 23px); line-height: 1.2; }
+      .sub { font-size: 10px; line-height: 1.4; }
+
       .meta {
-        grid-template-columns: 1fr
+        grid-template-columns: 1fr;
+        margin-top: 14px;
       }
 
       .meta label {
+        min-height: 48px;
+        padding: 9px 10px;
         border-left: 0;
-        border-top: 1px solid var(--line)
+        border-top: 1px solid var(--line);
+        font-size: 11px;
       }
 
-      .meta label:first-child {
-        border-top: 0
+      .meta label:first-child { border-top: 0; }
+      .meta input { min-height: 30px; font-size: 16px; }
+
+      .scroll {
+        margin: 12px 0 0;
+        overflow-x: auto;
+        overflow-y: hidden;
+        max-width: 100%;
+        border: 1px solid var(--line);
+        border-radius: 7px;
+        -webkit-overflow-scrolling: touch;
+        overscroll-behavior-x: contain;
       }
 
-      .scroll,
-      .tools,
-      .base {
-        margin-inline: 0
+      .scroll table { min-width: 780px; }
+      .scroll th { position: sticky; top: 0; }
+      .scroll td { height: 40px; }
+      .scroll td input { min-height: 34px; font-size: 16px; }
+      td.c input { width: 22px; height: 22px; }
+
+      .tools {
+        display: grid;
+        grid-template-columns: repeat(2, minmax(0, 1fr));
+        gap: 8px;
+        margin: 14px 0 0;
+        align-items: stretch;
       }
 
-      h1 {
-        font-size: 22px
-      }
+      .tools > button,
+      .tools > .seg,
+      .tools > .seglabel,
+      .tools > #editTools,
+      .tools > #clear { min-width: 0; }
+      .tools > button { min-height: 44px; padding: 9px 7px; font-size: 12px; }
+      .tools .seglabel { grid-column: 1 / -1; align-self: end; }
+      .tools .seg { grid-column: 1 / -1; display: flex; width: 100%; }
+      .tools .seg button { flex: 1; min-height: 42px; }
+      .tools .grow { display: none; }
+      #editTools { grid-column: 1 / -1; display: grid !important; grid-template-columns: 1fr 1fr; gap: 8px; }
+      #editTools[hidden] { display: none !important; }
+      #editTools button { min-height: 44px; padding: 8px 6px; }
+      #clear { grid-column: 1 / -1; }
+
+      .line { align-items: stretch; flex-direction: column; gap: 5px; font-size: 11px; }
+      .line textarea,
+      .line input { min-height: 40px; font-size: 16px; }
+      .sigs { display: grid; grid-template-columns: 1fr; gap: 4px; }
+      .sigs .line { min-width: 0; }
+      .base { margin: 18px 0 0; }
+      .base summary { min-height: 48px; display: flex; align-items: center; padding: 12px; }
+      .base .in { padding: 0 10px 12px; }
+      .base .scroll { margin: 0; }
+      .base table { min-width: 680px; }
+      .base td { height: 42px; }
+      .base input { min-height: 36px; font-size: 16px; }
+      .foot { margin-top: 18px; font-size: 11px; }
+      .menu-toggle { top: 10px; left: 10px; width: 42px; height: 42px; }
+      .checklist-drawer { width: min(340px, calc(100vw - 36px)); padding: 16px; }
+      .drawer-actions button { min-height: 44px; }
+      .print-preview-toolbar { flex-wrap: wrap; }
+      .print-preview-toolbar button { min-height: 42px; }
+      .print-preview-canvas { padding: 10px; }
+    }
+
+    @media (max-width:420px) {
+      body { padding-top: 12px; }
+      h1 { padding-left: 42px; padding-right: 4px; text-align: right; font-size: 18px; }
+      .sub { text-align: right; }
+      .tools { grid-template-columns: 1fr 1fr; }
+      .tools > button { font-size: 11px; }
+      .expiry-notice { font-size: 11px; }
+      .base summary { font-size: 10.5px; }
     }
 
     @media print {
