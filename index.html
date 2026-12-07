@@ -815,6 +815,15 @@
       min-width: 640px
     }
 
+    .photo-catalog-grid{display:grid;grid-template-columns:repeat(auto-fill,minmax(150px,1fr));gap:12px}
+    .photo-catalog-card{min-width:0;border:1px solid var(--line);border-radius:8px;padding:8px;background:var(--cell);display:flex;flex-direction:column;gap:7px}
+    .photo-catalog-card img{width:100%;height:118px;object-fit:contain;background:var(--meta);border-radius:5px}
+    .photo-catalog-card strong{font-size:11px;color:var(--fg)}
+    .photo-catalog-card label{font-size:10px;font-weight:700;color:var(--fg)}
+    .photo-catalog-toolbar{display:flex;flex-wrap:wrap;gap:8px;align-items:center}
+    .photo-catalog-toolbar input{max-width:320px;background:var(--cell);padding:7px;border:1px solid var(--line)}
+    .photo-catalog-status{font-size:11px;color:var(--ok);min-height:14px}
+    @media(max-width:520px){.photo-catalog-grid{grid-template-columns:repeat(2,minmax(0,1fr))}}
     .foot {
       display: flex;
       flex-wrap: wrap;
@@ -1230,6 +1239,18 @@
       </div>
     </details>
 
+    <details class="base noprint" id="photoImportBox">
+      <summary>Importar itens pelas fotos do inventário (118 imagens)</summary>
+      <div class="in">
+        <p class="hint">Confira cada foto, informe a descrição e a quantidade mostrada na conversa do WhatsApp e adicione o item à base. As imagens são exibidas individualmente para evitar associar uma quantidade à foto errada. Nenhuma quantidade é presumida.</p>
+        <div class="photo-catalog-toolbar">
+          <input type="search" id="photoCatalogSearch" placeholder="Buscar pelo número da foto ou descrição" aria-label="Buscar fotos">
+          <span class="hint" id="photoCatalogCount">118 fotos disponíveis</span>
+        </div>
+        <div class="photo-catalog-grid" id="photoCatalogGrid"></div>
+      </div>
+    </details>
+
     <div class="foot noprint">
       <span>Perdas = saída − retorno. Tudo fica salvo neste dispositivo. Para imprimir, use o menu de impressão do
         navegador (Ctrl+P).</span>
@@ -1523,6 +1544,30 @@
       });
       $("ts").textContent = ts; $("tr").textContent = tr; $("tl").textContent = tl; $("tc").textContent = ck + "/" + S.rows.length;
       renderPrintSheets();
+    }
+    function renderPhotoCatalog(filter = "") {
+      const grid = $("photoCatalogGrid");
+      if (!grid) return;
+      const query = String(filter || "").trim().toLowerCase();
+      const cards = [];
+      for (let i = 1; i <= 118; i++) {
+        const code = String(i).padStart(3, "0");
+        const photo = `images/inventario/item-${code}.jpg`;
+        const existing = S.base.find(item => item.photo === photo);
+        const searchable = `foto ${code} item-${code} ${existing?.desc || ""}`.toLowerCase();
+        if (query && !searchable.includes(query)) continue;
+        cards.push(`<article class="photo-catalog-card">
+          <img src="${photo}" loading="lazy" alt="Foto ${code}">
+          <strong>Foto ${code}</strong>
+          <span class="hint">${existing ? "Já cadastrada: " + esc(existing.desc || "sem descrição") : "Ainda não cadastrada"}</span>
+          <label>Descrição<input type="text" data-catalog-desc="${code}" value="${esc(existing?.desc || "")}" placeholder="Ex.: Taça de vidro"></label>
+          <label>Quantidade em estoque<input type="number" min="0" step="1" inputmode="numeric" data-catalog-stock="${code}" value="${esc(existing?.stock ?? "")}" placeholder="Conferir no WhatsApp"></label>
+          <button type="button" class="sm ${existing ? "" : "pri"}" data-catalog-add="${code}">${existing ? "Atualizar cadastro" : "Adicionar à base"}</button>
+          <span class="photo-catalog-status" data-catalog-status="${code}"></span>
+        </article>`);
+      }
+      grid.innerHTML = cards.join("") || '<p class="hint">Nenhuma foto corresponde à busca.</p>';
+      $("photoCatalogCount").textContent = `${cards.length} de 118 fotos exibidas`;
     }
     function renderBase() {
       $("baseBody").innerHTML = S.base.map((b, i) => `<tr>${["code", "cat", "desc"].map(f => `<td class="e"><input type="text" value="${esc(b[f])}" data-bi="${i}" data-f="${f}" aria-label="${f}"></td>`).join("")}
@@ -1961,7 +2006,7 @@
       scheduleExpiryCleanup();
     });
     save();
-    loadMeta(); renderRows(); renderBase(); renderChecklistMenu(); applyOrient();
+    loadMeta(); renderRows(); renderBase(); renderPhotoCatalog(); renderChecklistMenu(); applyOrient();
     if (expiredChecklistCount) showExpiryNotice(expiredChecklistCount);
   </script>
   <script>
