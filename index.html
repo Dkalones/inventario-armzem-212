@@ -1278,6 +1278,7 @@
       ["JAR-01", "Jarras", "Jarra Vidro"], ["SUQ-01", "Suqueiras", "Suqueira Vidro"], ["SUQ-02", "Suqueiras", "Suqueira Acrílico"],
       ["TRV-01", "Travessas", "Travessa Vidro"], ["TRV-02", "Travessa", "Travessa Madeira"], ["TRV-03", "Travessas", "Travessa Prata"],
       ["MAD-01", "Madeira Diversas", ""], ["Div-01", "Outros Diversos", ""]];
+    const PHOTO_STOCK = [132,4,4,2,1,2,2,1,1,1,1,1,1,1,5,1,1,1,2,6,1,45,54,50,3,48,2,1,1,1,1,3,5,60,1,2,1,72,4,48,37,13,6,22,5,23,32,16,1,1,24,1,1,1,1,1,1,1,1,1,2,20,18,1,1,1,1,1,1,1,1,2,6,1,1,6,1,1,1,1,2,1,1,1,1,1,1,5,1,7,4,1,1,1,1,1,1,4,4,1,2,5,2,9,1,1,3,1,3,71,94,1,43,145,137,40,11,126];
     const KEY = "checklist-buffet-v3";
     const LIBRARY_KEY = "checklist-buffet-library-v1";
     const $ = id => document.getElementById(id);
@@ -1376,6 +1377,31 @@
       S.validUntil ??= activeRecord().validUntil || "";
       if (activeRecord().expiresAt !== undefined) S.expiresAt = activeRecord().expiresAt;
     }
+    function seedInventoryPhotos(base) {
+      if (!Array.isArray(base)) return;
+      for (let i = 1; i <= 118; i++) {
+        const code = String(i).padStart(3, "0");
+        const photo = `images/inventario/item-${code}.jpg`;
+        let item = base.find(entry => entry.photo === photo);
+        if (item) {
+          if (item.stock == null || item.stock === "") item.stock = String(PHOTO_STOCK[i - 1]);
+          continue;
+        }
+        base.push({
+          code: `INV-${code}`,
+          cat: "Inventário",
+          desc: `Item do inventário ${code}`,
+          stock: String(PHOTO_STOCK[i - 1]),
+          photo,
+          inventorySource: "whatsapp-2026-12"
+        });
+      }
+    }
+    seedInventoryPhotos(S.base);
+    library.items.forEach(record => {
+      if (record.state && Array.isArray(record.state.base)) seedInventoryPhotos(record.state.base);
+    });
+
     function applyOrient() {
       const o = S.orient === 'portrait' ? 'portrait' : 'landscape';
       document.querySelector('.page').dataset.o = o;
@@ -1561,7 +1587,7 @@
           <strong>Foto ${code}</strong>
           <span class="hint">${existing ? "Já cadastrada: " + esc(existing.desc || "sem descrição") : "Ainda não cadastrada"}</span>
           <label>Descrição<input type="text" data-catalog-desc="${code}" value="${esc(existing?.desc || "")}" placeholder="Ex.: Taça de vidro"></label>
-          <label>Quantidade em estoque<input type="number" min="0" step="1" inputmode="numeric" data-catalog-stock="${code}" value="${esc(existing?.stock ?? "")}" placeholder="Conferir no WhatsApp"></label>
+          <label>Quantidade em estoque<input type="number" min="0" step="1" inputmode="numeric" data-catalog-stock="${code}" value="${esc(existing?.stock ?? PHOTO_STOCK[i - 1] ?? "")}" placeholder="Conferir no WhatsApp"></label>
           <button type="button" class="sm ${existing ? "" : "pri"}" data-catalog-add="${code}">${existing ? "Atualizar cadastro" : "Adicionar à base"}</button>
           <span class="photo-catalog-status" data-catalog-status="${code}"></span>
         </article>`);
