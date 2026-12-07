@@ -1885,6 +1885,24 @@
       else if (a === "delbase") { S.base.splice(+b.dataset.bi, 1); renderBase(); save(); return }
       save(); renderRows();
     });
+    document.addEventListener("click", e => {
+      const button = e.target.closest("button[data-catalog-add]");
+      if (!button) return;
+      const code = button.dataset.catalogAdd;
+      const photo = `images/inventario/item-${code}.jpg`;
+      const card = button.closest(".photo-catalog-card");
+      const desc = card.querySelector(`[data-catalog-desc="${code}"]`).value.trim();
+      const stock = card.querySelector(`[data-catalog-stock="${code}"]`).value.trim();
+      const status = card.querySelector(`[data-catalog-status="${code}"]`);
+      if (!desc) { status.textContent = "Informe a descrição antes de salvar."; return; }
+      pushUndo();
+      let item = S.base.find(x => x.photo === photo);
+      if (item) { item.desc = desc; item.stock = stock; }
+      else S.base.push({ code: `INV-${code}`, cat: "A identificar", desc, stock, photo });
+      save(); renderBase(); renderRows(); renderPhotoCatalog($("photoCatalogSearch").value);
+    });
+    $("photoCatalogSearch")?.addEventListener("input", e => renderPhotoCatalog(e.target.value));
+
     $("editBtn").onclick = () => { editing = !editing; $("editBtn").setAttribute("aria-pressed", editing); $("editBtn").textContent = editing ? "Concluir edição" : "Editar itens"; $("editTools").hidden = !editing; renderRows() };
     const closePrintPreview = () => {
       $("printPreview").hidden = true;
