@@ -1380,7 +1380,7 @@
     function normalizeInventoryPhotoPaths(state) {
       if (!state || typeof state !== "object") return;
       const normalize = value => typeof value === "string"
-        ? value.replace(/^\\.?\\/?images\\/inventario\\//, "public/images/inventario/")
+        ? value.replace(/^\.?\/?images\/inventario\//, "public/images/inventario/")
         : value;
       if (Array.isArray(state.base)) {
         state.base.forEach(item => { if (item) item.photo = normalize(item.photo); });
