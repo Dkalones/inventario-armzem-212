@@ -1381,7 +1381,7 @@
       if (!Array.isArray(base)) return;
       for (let i = 1; i <= 118; i++) {
         const code = String(i).padStart(3, "0");
-        const photo = `images/inventario/item-${code}.jpg`;
+        const photo = `public/images/inventario/item-${code}.jpg`;
         let item = base.find(entry => entry.photo === photo);
         if (item) {
           if (item.stock == null || item.stock === "") item.stock = String(PHOTO_STOCK[i - 1]);
@@ -1578,7 +1578,7 @@
       const cards = [];
       for (let i = 1; i <= 118; i++) {
         const code = String(i).padStart(3, "0");
-        const photo = `images/inventario/item-${code}.jpg`;
+        const photo = `public/images/inventario/item-${code}.jpg`;
         const existing = S.base.find(item => item.photo === photo);
         const searchable = `foto ${code} item-${code} ${existing?.desc || ""}`.toLowerCase();
         if (query && !searchable.includes(query)) continue;
@@ -1915,7 +1915,7 @@
       const button = e.target.closest("button[data-catalog-add]");
       if (!button) return;
       const code = button.dataset.catalogAdd;
-      const photo = `images/inventario/item-${code}.jpg`;
+      const photo = `public/images/inventario/item-${code}.jpg`;
       const card = button.closest(".photo-catalog-card");
       const desc = card.querySelector(`[data-catalog-desc="${code}"]`).value.trim();
       const stock = card.querySelector(`[data-catalog-stock="${code}"]`).value.trim();
