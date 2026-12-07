@@ -539,7 +539,14 @@
       object-fit: cover
     }
 
-    .item-description-wrap:hover .item-photo-preview {
+    .base-photo-preview-wrap {
+      position: relative;
+      display: inline-flex;
+      align-items: center;
+    }
+
+    .item-description-wrap:hover .item-photo-preview,
+    .base-photo-preview-wrap:hover .item-photo-preview {
       display: block
     }
 
@@ -1803,7 +1810,7 @@
     function renderBase() {
       $("baseBody").innerHTML = S.base.map((b, i) => `<tr>${["code", "cat", "desc"].map(f => `<td class="e"><input type="text" value="${esc(b[f])}" data-bi="${i}" data-f="${f}" aria-label="${f}"></td>`).join("")}
 <td class="n"><input type="number" min="0" inputmode="numeric" value="${esc(b.stock)}" data-bi="${i}" data-f="stock" aria-label="Estoque"></td>
-<td><div class="base-photo">${b.photo ? `<img src="${esc(b.photo)}" alt="Foto do item">` : `<span>Sem foto</span>`}<button type="button" class="sm" data-act="photo" data-bi="${i}">Escolher</button></div></td>
+<td><div class="base-photo">${b.photo ? `<span class="base-photo-preview-wrap"><img src="${esc(b.photo)}" alt="Foto do item"><span class="item-photo-preview"><img src="${esc(b.photo)}" alt="Visualização ampliada de ${esc(b.desc || "item")}"></span></span>` : `<span>Sem foto</span>`}<button type="button" class="sm" data-act="photo" data-bi="${i}">Escolher</button></div></td>
 <td style="text-align:center;white-space:nowrap"><button type="button" class="sm" data-act="addrow" data-bi="${i}">Adicionar ao checklist</button> <button type="button" class="sm danger" data-act="delbase" data-bi="${i}" title="Remover da base">×</button></td></tr>`).join("");
     }
     function loadMeta() {
