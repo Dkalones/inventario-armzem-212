@@ -1379,9 +1379,11 @@
     }
     function normalizeInventoryPhotoPaths(state) {
       if (!state || typeof state !== "object") return;
-      const normalize = value => typeof value === "string"
-        ? value.replace(/^\.?\/?images\/inventario\//, "public/images/inventario/")
-        : value;
+      const normalize = value => {
+        if (typeof value !== "string" || !value) return value;
+        const match = value.match(/(?:public\/)?images\/inventario\/(item-\d+\.jpg)$/i);
+        return match ? `https://raw.githubusercontent.com/Dkalones/inventario-armzem-212/main/public/images/inventario/${match[1]}` : value;
+      };
       if (Array.isArray(state.base)) {
         state.base.forEach(item => { if (item) item.photo = normalize(item.photo); });
       }
@@ -1396,7 +1398,7 @@
       if (!Array.isArray(base)) return;
       for (let i = 1; i <= 118; i++) {
         const code = String(i).padStart(3, "0");
-        const photo = `public/images/inventario/item-${code}.jpg`;
+        const photo = `https://raw.githubusercontent.com/Dkalones/inventario-armzem-212/main/public/images/inventario/item-${code}.jpg`;
         let item = base.find(entry => entry.photo === photo);
         if (item) {
           if (item.stock == null || item.stock === "") item.stock = String(PHOTO_STOCK[i - 1]);
@@ -1593,7 +1595,7 @@
       const cards = [];
       for (let i = 1; i <= 118; i++) {
         const code = String(i).padStart(3, "0");
-        const photo = `public/images/inventario/item-${code}.jpg`;
+        const photo = `https://raw.githubusercontent.com/Dkalones/inventario-armzem-212/main/public/images/inventario/item-${code}.jpg`;
         const existing = S.base.find(item => item.photo === photo);
         const searchable = `foto ${code} item-${code} ${existing?.desc || ""}`.toLowerCase();
         if (query && !searchable.includes(query)) continue;
@@ -1930,7 +1932,7 @@
       const button = e.target.closest("button[data-catalog-add]");
       if (!button) return;
       const code = button.dataset.catalogAdd;
-      const photo = `public/images/inventario/item-${code}.jpg`;
+      const photo = `https://raw.githubusercontent.com/Dkalones/inventario-armzem-212/main/public/images/inventario/item-${code}.jpg`;
       const card = button.closest(".photo-catalog-card");
       const desc = card.querySelector(`[data-catalog-desc="${code}"]`).value.trim();
       const stock = card.querySelector(`[data-catalog-stock="${code}"]`).value.trim();
