@@ -531,7 +531,7 @@
       gap: 6px
     }
 
-    .base-photo img {
+    .base-photo-preview-wrap > img {
       width: 44px;
       height: 44px;
       border: 1px solid var(--border);
@@ -2031,14 +2031,22 @@
       });
     }
     document.addEventListener("mousemove", e => {
-      const wrap = e.target.closest(".item-description-wrap");
+      const wrap = e.target.closest(".item-description-wrap, .base-photo-preview-wrap");
       if (!wrap) return;
       const preview = wrap.querySelector(".item-photo-preview");
       if (!preview) return;
-      const width = 220;
-      const height = 220;
-      preview.style.left = Math.min(e.clientX + 16, window.innerWidth - width - 12) + "px";
-      preview.style.top = Math.min(e.clientY + 16, window.innerHeight - height - 12) + "px";
+
+      const gap = 18;
+      const rect = preview.getBoundingClientRect();
+      const width = rect.width || Math.min(420, window.innerWidth * 0.7);
+      const height = rect.height || Math.min(460, window.innerHeight * 0.75);
+      let left = e.clientX + gap;
+      let top = e.clientY + gap;
+
+      if (left + width > window.innerWidth - 10) left = e.clientX - width - gap;
+      if (top + height > window.innerHeight - 10) top = window.innerHeight - height - 10;
+      preview.style.left = Math.max(10, left) + "px";
+      preview.style.top = Math.max(10, top) + "px";
     });
     document.addEventListener("focusin", e => {
       if (!e.target.classList?.contains("category-input")) return;
