@@ -507,8 +507,8 @@
     .item-photo-preview {
       position: fixed;
       z-index: 35;
-      width: 220px;
-      max-height: 220px;
+      width: min(420px, 70vw);
+      max-height: min(460px, 75vh);
       display: none;
       padding: 6px;
       border: 1px solid var(--border);
@@ -519,7 +519,7 @@
 
     .item-photo-preview img {
       width: 100%;
-      max-height: 205px;
+      max-height: min(440px, 72vh);
       display: block;
       object-fit: contain
     }
