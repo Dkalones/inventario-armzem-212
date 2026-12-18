@@ -1970,9 +1970,6 @@
             <td style="text-align:center">Sim ${r.yes ? "&#9745;" : "&#9633;"} &nbsp; Não ${r.no ? "&#9745;" : "&#9633;"}</td>
           </tr>`;
         }).join("");
-        $("printSheets").innerHTML = sheetsHtml;
-        $("printPreviewSheets").innerHTML = sheetsHtml;
-
         return `<section class="print-sheet ${S.orient}">
           <h1>Checklist de Buffet</h1>
           <p class="sub">${esc(S.nome || "Checklist")} — Controle de materiais — Folha ${pageIndex + 1}/${chunks.length}</p>
@@ -2003,6 +2000,12 @@
           </div>
         </section>`;
       }).join("");
+
+      // Atualiza as duas áreas somente depois de montar todas as páginas.
+      // Fazer isso dentro do map acessava sheetsHtml antes da inicialização (TDZ).
+      $("printSheets").innerHTML = sheetsHtml;
+      const previewSheets = $("printPreviewSheets");
+      if (previewSheets) previewSheets.innerHTML = sheetsHtml;
     }
 
     document.addEventListener("input", e => {
