@@ -2174,8 +2174,15 @@
     document.addEventListener("keydown", e => {
       if (e.key === "Escape" && !$("printPreview").hidden) closePrintPreview();
     });
-    $("previewPrintBtn").onclick = () => window.print();
-    $("printBtn").onclick = () => window.print();
+    const printChecklist = () => {
+      // Rebuild the printable document from the latest in-memory checklist
+      // immediately before opening Chrome's print dialog.
+      save();
+      syncPrintMeta();
+      requestAnimationFrame(() => requestAnimationFrame(() => window.print()));
+    };
+    $("previewPrintBtn").onclick = printChecklist;
+    $("printBtn").onclick = printChecklist;
     $("saveBtn").onclick = () => {
       pushUndo();
       save();
